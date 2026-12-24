@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="UTF-8">
+<title>NUR TIME — Время намаза</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23092b21' stroke='%23d4af37' stroke-width='3'/%3E%3Cpath d='M36 14a18 18 0 1 0 14 29 14 14 0 1 1-14-29z' fill='%23f5d061'/%3E%3Cpolygon points='46,18 48,22 52,23 49,26 50,30 46,28 42,30 43,26 40,23 44,22' fill='%23f5d061'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#070d0b;--card:linear-gradient(155deg,rgba(16,32,27,.96),rgba(10,20,17,.98));--border:rgba(212,175,55,.24);--gold:#e5c158;--gold2:#ffe082;--em:#10b981;--txt:#f3f6f4;--mut:#8fa69c;--g1:rgba(16,185,129,.16);--g2:rgba(229,193,88,.11)}
+body.warn-30{--g1:rgba(245,158,11,.26);--g2:rgba(251,191,36,.18);--border:rgba(245,158,11,.65)}
+body.warn-10{--g1:rgba(239,68,68,.30);--g2:rgba(245,158,11,.22);--border:rgba(239,68,68,.75)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;width:100%;background:radial-gradient(circle at 28% 45%,var(--g1),transparent 58%),radial-gradient(circle at 75% 62%,var(--g2),transparent 55%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none}
+.dash{display:grid;grid-template-columns:1.45fr .85fr;grid-template-rows:auto 1fr auto;gap:clamp(10px,1.2vw,16px);height:100vh;width:100vw;padding:clamp(10px,1.2vw,16px)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:9px 16px;gap:10px;z-index:20}
+.brand,.ctrls{display:flex;align-items:center;gap:10px}
+.city-sel{position:relative}
+.city-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(229,193,88,.3);color:var(--txt);padding:7px 13px;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer}
+.city-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:190px;background:#0c1915;border:1px solid rgba(229,193,88,.4);border-radius:12px;padding:5px;display:none;flex-direction:column;gap:2px;box-shadow:0 16px 35px rgba(0,0,0,.8)}
+.city-sel.open .city-menu{display:flex}
+.city-opt{display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.city-opt:hover,.city-opt.active{background:rgba(229,193,88,.18);color:var(--gold2)}
+.flag{width:20px;height:14px;border-radius:2px;flex-shrink:0}
+.btn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:var(--txt);padding:7px 12px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.on{border-color:rgba(16,185,129,.55);color:#6ee7b7;background:rgba(16,185,129,.12)}
+.left{display:flex;flex-direction:column;gap:clamp(9px,1vh,14px);min-height:0}
+.clock-card{padding:clamp(10px,1.3vh,18px) clamp(18px,2vw,24px);display:flex;align-items:center;justify-content:space-between}
+.clock{font-size:clamp(36px,4.2vw,62px);font-weight:800;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,#fff 30%,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.clock span{font-size:.45em;opacity:.8}
+.dates{text-align:right}
+.gdate{font-size:clamp(14px,1.15vw,17px);font-weight:600;text-transform:capitalize}
+.hdate{font-size:clamp(12px,.95vw,14.5px);color:var(--gold);margin-top:2px}
+.hero{flex:1;padding:clamp(14px,1.8vh,24px) clamp(18px,2vw,28px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;min-height:0}
+body.warn-30 .hero{background:linear-gradient(155deg,rgba(46,30,8,.96),rgba(22,16,7,.98));border-color:rgba(245,158,11,.85);animation:p30 1.6s ease-in-out infinite}
+body.warn-10 .hero{background:linear-gradient(155deg,rgba(48,13,13,.96),rgba(24,9,9,.98));border-color:rgba(239,68,68,.9);animation:p10 .9s ease-in-out infinite}
+@keyframes p30{0%,100%{border-color:rgba(245,158,11,.9);box-shadow:0 0 26px rgba(245,158,11,.24)}50%{border-color:rgba(245,158,11,.25);box-shadow:0 12px 28px rgba(0,0,0,.45)}}
+@keyframes p10{0%,100%{border-color:rgba(239,68,68,.95);box-shadow:0 0 32px rgba(239,68,68,.32)}50%{border-color:rgba(239,68,68,.28);box-shadow:0 12px 28px rgba(0,0,0,.45)}}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:14px;flex:1;min-height:0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:99px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#6ee7b7;font-size:clamp(12.5px,1vw,14px);font-weight:600;margin-bottom:8px}
+body.warn-30 .badge{background:rgba(245,158,11,.22);border-color:rgba(245,158,11,.65);color:#fcd34d}
+body.warn-10 .badge{background:rgba(239,68,68,.26);border-color:rgba(239,68,68,.75);color:#fca5a5}
+.n-name{font-size:clamp(32px,3.6vw,52px);font-weight:800;line-height:1.05}
+.n-at{font-size:clamp(14px,1.15vw,17.5px);color:var(--mut);margin-top:4px}
+.cd{font-size:clamp(46px,5.4vw,84px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1.5px;color:var(--gold2);margin-top:8px;line-height:1}
+body.warn-30 .cd{color:#fbbf24}
+body.warn-10 .cd{color:#f87171}
+.info-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.pill{font-size:clamp(11.5px,.9vw,13px);padding:5px 11px;border-radius:9px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#a7f3d0;font-weight:500}
+.pill.makruh{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.5);color:#fca5a5;font-weight:600}
+.pill.sunnah{background:rgba(229,193,88,.12);border-color:rgba(229,193,88,.35);color:var(--gold2)}
+.med-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.med-svg{width:clamp(165px,16vw,235px);height:clamp(165px,16vw,235px);overflow:visible;transition:transform .15s}
+.med-wrap:active .med-svg{transform:scale(.94)}
+.cw{transform-origin:100px 100px;animation:scw 40s linear infinite;will-change:transform}
+.ccw{transform-origin:100px 100px;animation:sccw 28s linear infinite;will-change:transform}
+@keyframes scw{to{transform:rotate(360deg)}}
+@keyframes sccw{to{transform:rotate(-360deg)}}
+.tasbih-hint{font-size:11px;color:var(--mut);margin-top:4px;display:flex;align-items:center;gap:6px}
+.tasbih-rst{color:var(--gold);text-decoration:underline;cursor:pointer}
+.prog{margin-top:8px}
+.prog-lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:5px}
+.track{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--em),var(--gold2));transition:width .8s}
+body.warn-30 .fill{background:linear-gradient(90deg,#f59e0b,#fde047)}
+body.warn-10 .fill{background:linear-gradient(90deg,#ef4444,#fb923c)}
+.bot-row{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.2vw,16px)}
+.mcard{padding:clamp(12px,1.4vh,18px) clamp(14px,1.5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mtitle{font-size:clamp(12px,.95vw,14px);color:var(--mut);margin-bottom:4px}
+.mval{font-size:clamp(17px,1.55vw,23px);font-weight:800}
+.msub{font-size:clamp(11.5px,.9vw,13.5px);color:var(--gold);margin-top:2px}
+.right{padding:clamp(12px,1.4vh,18px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;min-height:0}
+.rub-bg{position:absolute;right:-28px;bottom:-28px;width:200px;height:200px;opacity:.07;pointer-events:none}
+.s-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08);z-index:1;gap:6px}
+.s-title{display:flex;align-items:center;gap:7px;font-size:clamp(14.5px,1.15vw,17px);font-weight:700}
+.badges-r{display:flex;align-items:center;gap:6px}
+.t-badge{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(229,193,88,.14);border:1px solid rgba(229,193,88,.35);color:var(--gold2);white-space:nowrap}
+.s-badge{background:rgba(249,115,22,.16);border-color:rgba(249,115,22,.45);color:#fdba74}
+.plist{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(5px,.75vh,9px);flex:1;margin:8px 0;z-index:1}
+.prow{display:flex;align-items:center;justify-content:space-between;padding:clamp(7px,1vh,11px) 12px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);position:relative}
+.prow.active{background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(229,193,88,.1));border-color:rgba(16,185,129,.55)}
+.prow.cur{background:linear-gradient(135deg,rgba(229,193,88,.16),rgba(16,185,129,.1));border-color:rgba(229,193,88,.55)}
+.prow.done{background:rgba(16,185,129,.11);border-color:rgba(16,185,129,.4)}
+.prow.missed{background:rgba(239,68,68,.09);border-color:rgba(239,68,68,.38)}
+.pleft{display:flex;align-items:center;gap:10px}
+.picon{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.prow.active .picon,.prow.done .picon{background:rgba(16,185,129,.2);color:#6ee7b7}
+.prow.cur .picon{background:rgba(229,193,88,.2);color:var(--gold2)}
+.prow.missed .picon{background:rgba(239,68,68,.18);color:#fca5a5}
+.pname{font-size:clamp(14px,1.1vw,16.5px);font-weight:700}
+.psub{font-size:11px;color:var(--mut);margin-top:1px}
+.rakat-tip{display:none;position:absolute;left:54px;bottom:calc(100% + 4px);background:#0c1d18;border:1px solid var(--gold);color:var(--gold2);font-size:11.5px;padding:4px 9px;border-radius:7px;white-space:nowrap;box-shadow:0 8px 18px rgba(0,0,0,.75);z-index:30;pointer-events:none}
+.prow:hover .rakat-tip{display:block}
+.pright{display:flex;align-items:center;gap:10px}
+.ptime-box{text-align:right}
+.ptime{font-size:clamp(15px,1.2vw,18px);font-weight:800;font-variant-numeric:tabular-nums}
+.pstatus{font-size:10.5px;font-weight:600;display:block;margin-top:1px}
+.chk{width:27px;height:27px;border-radius:8px;border:1.5px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.prow.done .chk{background:var(--em);border-color:var(--em);color:#fff}
+.prow.missed .chk{border-color:rgba(239,68,68,.65);background:rgba(239,68,68,.15);color:#fca5a5}
+.s-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:1;padding-top:4px}
+.week-dots{display:flex;align-items:center;gap:6px}
+.wday{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--mut)}
+.wdot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.wdot.full{background:var(--em);border-color:#6ee7b7}
+.wdot.part{background:var(--gold);border-color:var(--gold2)}
+.wdot.tod{box-shadow:0 0 0 2px rgba(229,193,88,.45)}
+.qaza-btn{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.45);color:#fca5a5;font-size:11px;font-weight:600;padding:4px 9px;border-radius:8px;cursor:pointer}
+.qaza-btn:hover{background:rgba(16,185,129,.2);border-color:var(--em);color:#6ee7b7}
+.method-note{font-size:11px;color:var(--mut)}
+.footer-ayat{grid-column:1/-1;padding:9px 18px;text-align:center;font-size:clamp(12px,.95vw,14px);color:var(--gold2);border-left:3px solid var(--gold);border-right:3px solid var(--gold)}
+</style>
+<style>.hero-grid{align-items:start;padding-top:2px}
+.med-wrap{margin-top:-12px;justify-content:flex-start}
+.med-svg{width:clamp(205px,19.5vw,275px);height:clamp(205px,19.5vw,275px);filter:drop-shadow(0 8px 24px rgba(0,0,0,.55))}
+.med-wrap:active .med-svg{transform:scale(.96)}
+@keyframes pulseGlow{0%,100%{opacity:.45}50%{opacity:.95}}
+@keyframes rippleOut{0%{r:44;opacity:.85;stroke-width:2.5}100%{r:94;opacity:0;stroke-width:.5}}
+.t-glow{animation:pulseGlow 4s ease-in-out infinite}
+.t-ripple{fill:none;stroke:#ffe082;pointer-events:none;opacity:0}
+.t-ripple.run{animation:rippleOut .55s cubic-bezier(.16,1,.3,1) forwards}
+.bead{transition:fill .2s,r .2s,opacity .2s}
+.tasbih-hint{margin-top:2px;font-size:12px;gap:8px}</style><style>.hero-grid{grid-template-columns:1.25fr .75fr;align-items:center;padding-top:0}
+.med-wrap{align-self:start;margin-top:-14px}
+.n-name{font-size:clamp(36px,4vw,58px)}
+.n-at{font-size:clamp(15px,1.2vw,18.5px);margin-top:5px}
+.cd{font-size:clamp(52px,5.9vw,92px);margin-top:10px}
+.info-pills{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:7px;margin-top:12px}
+.pill{font-size:clamp(11.5px,.88vw,13px);padding:5px 11px;white-space:nowrap;max-width:100%}</style><style>.dash{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);width:100%;max-width:100vw}
+.left,.right,.hero,.hero-grid,.hero-grid>div{min-width:0}
+.s-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+@keyframes circleFlash{0%{filter:drop-shadow(0 0 0 rgba(16,185,129,0))}35%{filter:drop-shadow(0 0 28px rgba(16,185,129,.95)) drop-shadow(0 0 12px rgba(255,224,130,.85))}100%{filter:drop-shadow(0 8px 24px rgba(0,0,0,.55))}}
+.med-svg.flash{animation:circleFlash 1.1s ease-out forwards}</style><style>.info-pills{overflow:visible}
+.pill{width:max-content;max-width:none;overflow:visible;padding:5px 13px}</style><style>@keyframes tasbihBurst{0%{filter:drop-shadow(0 0 0 rgba(16,185,129,0));transform:scale(1)}30%{filter:drop-shadow(0 0 34px rgba(16,185,129,1)) drop-shadow(0 0 18px rgba(255,224,130,.95));transform:scale(1.045)}100%{filter:drop-shadow(0 8px 24px rgba(0,0,0,.55));transform:scale(1)}}
+.med-svg.burst{animation:tasbihBurst 1.15s cubic-bezier(.16,1,.3,1) forwards !important}</style><style>.med-svg{transition:none !important;transform-origin:center center}
+#tRipple{transform-box:fill-box;transform-origin:center center;stroke:#ffe082;fill:none;opacity:0}</style><style>body.warn-30, body.warn-10 { --border: rgba(212,175,55,.24) !important; }
+@keyframes cdPulse30 { 0%, 100% { color: #fbbf24; text-shadow: 0 0 22px rgba(245,158,11,.55); } 50% { color: #fde68a; text-shadow: 0 0 6px rgba(245,158,11,.15); } }
+@keyframes cdPulse10 { 0%, 100% { color: #f87171; text-shadow: 0 0 26px rgba(239,68,68,.65); } 50% { color: #fecaca; text-shadow: 0 0 6px rgba(239,68,68,.2); } }
+body.warn-30 .cd { animation: cdPulse30 1.6s ease-in-out infinite; }
+body.warn-10 .cd { animation: cdPulse10 .9s ease-in-out infinite; }
+@keyframes rowWarn30 { 0%, 100% { background: linear-gradient(135deg, rgba(245,158,11,.28), rgba(180,83,9,.18)); border-color: rgba(245,158,11,.9); box-shadow: 0 0 18px rgba(245,158,11,.22); } 50% { background: linear-gradient(135deg, rgba(245,158,11,.10), rgba(180,83,9,.06)); border-color: rgba(245,158,11,.3); box-shadow: none; } }
+@keyframes rowWarn10 { 0%, 100% { background: linear-gradient(135deg, rgba(239,68,68,.32), rgba(185,28,28,.20)); border-color: rgba(239,68,68,.95); box-shadow: 0 0 22px rgba(239,68,68,.3); } 50% { background: linear-gradient(135deg, rgba(239,68,68,.12), rgba(185,28,28,.08)); border-color: rgba(239,68,68,.32); box-shadow: none; } }
+body.warn-30 .prow.cur { animation: rowWarn30 1.6s ease-in-out infinite; }
+body.warn-10 .prow.cur { animation: rowWarn10 .9s ease-in-out infinite; }</style><style>.footer-ayat{cursor:pointer;transition:background .2s,border-color .2s;position:relative}
+.footer-ayat:hover{background:linear-gradient(155deg,rgba(24,46,39,.98),rgba(14,28,24,.99));border-color:var(--gold2)}
+.dua-modal{position:fixed;inset:0;background:rgba(3,8,6,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.dua-modal.open{display:flex}
+.dua-box{background:linear-gradient(160deg,#0e201a,#08130f);border:1px solid rgba(229,193,88,.45);border-radius:20px;max-width:680px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.85)}
+.dua-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid rgba(255,255,255,.1)}
+.dua-title{font-size:18px;font-weight:800;color:var(--gold2);display:flex;align-items:center;gap:8px}
+.dua-close{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--txt);width:32px;height:32px;border-radius:9px;font-size:16px;cursor:pointer}
+.dua-close:hover{border-color:var(--gold);color:var(--gold2)}
+.dua-body{padding:16px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;user-select:text}
+.dua-item{background:rgba(255,255,255,.03);border:1px solid rgba(229,193,88,.2);border-radius:13px;padding:12px 15px}
+.dua-it-t{font-size:14px;font-weight:700;color:#6ee7b7;margin-bottom:5px}
+.dua-it-tr{font-size:13.5px;color:var(--gold2);font-style:italic;line-height:1.45;margin-bottom:5px}
+.dua-it-ru{font-size:12.5px;color:var(--mut);line-height:1.4}
+body.view-night{--bg:#020403;--card:linear-gradient(155deg,rgba(8,14,12,.98),rgba(4,8,7,.99));--border:rgba(212,175,55,.14);--txt:#9db0a7;--mut:#5c7067;--gold:#b5953b;--gold2:#cca949;--g1:rgba(16,185,129,.05);--g2:rgba(229,193,88,.04)}
+body.view-night .med-svg,body.view-night .clock{opacity:.78}
+body.view-mosque .med-wrap,body.view-mosque .chk,body.view-mosque .s-foot,body.view-mosque #streakBadge,body.view-mosque #tbadge{display:none !important}
+body.view-mosque .hero-grid{grid-template-columns:1fr}
+body.view-mosque .n-name{font-size:clamp(46px,5.2vw,76px)}
+body.view-mosque .cd{font-size:clamp(68px,8vw,124px)}
+body.view-mosque .ptime{font-size:clamp(19px,1.6vw,25px)}
+body.view-mosque .pname{font-size:clamp(17px,1.4vw,22px)}</style><style>@keyframes chkHoverPulse { 0%, 100% { border-color: #10b981; background: rgba(16,185,129,.28); box-shadow: 0 0 12px rgba(16,185,129,.55); color: #6ee7b7; } 50% { border-color: #ffe082; background: rgba(229,193,88,.24); box-shadow: 0 0 14px rgba(229,193,88,.6); color: #ffe082; } }
+.chk:not(:disabled):hover { animation: chkHoverPulse 1.1s ease-in-out infinite; transform: scale(1.08); }
+.prow.done .chk:not(:disabled):hover { animation: none; background: #059669; border-color: #ffe082; box-shadow: 0 0 12px rgba(16,185,129,.65); transform: scale(1.08); }</style><style>.wudu-btn{display:inline-flex;align-items:center;gap:6px}
+.wudu-btn.need{border-color:rgba(245,158,11,.65);color:#fcd34d;background:rgba(245,158,11,.14)}
+.wudu-tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 22px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.2)}
+.wudu-tab-grp{display:flex;gap:8px}
+.wtab{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:var(--mut);padding:6px 12px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer}
+.wtab.act{border-color:var(--gold);color:var(--gold2);background:rgba(229,193,88,.15)}
+.wudu-st-btn{padding:6px 12px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid rgba(16,185,129,.55);background:rgba(16,185,129,.16);color:#6ee7b7}
+.wudu-st-btn.need{border-color:rgba(245,158,11,.65);background:rgba(245,158,11,.18);color:#fcd34d}
+.wtag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:7px;background:rgba(229,193,88,.14);border:1px solid rgba(229,193,88,.35);color:var(--gold2)}
+.wtag.fard{background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.5);color:#6ee7b7}
+.wudu-note{font-size:12px;color:var(--gold);padding:8px 12px;border-radius:10px;background:rgba(229,193,88,.08);border:1px solid rgba(229,193,88,.25)}</style><style>@keyframes wuduPillPulse{0%,100%{background:rgba(245,158,11,.24);border-color:rgba(245,158,11,.85);color:#fde68a}50%{background:rgba(245,158,11,.10);border-color:rgba(245,158,11,.35);color:#fcd34d}}
+.pill.wudu-warn{animation:wuduPillPulse 1.6s ease-in-out infinite;font-weight:700}
+.wudu-toast{position:fixed;top:68px;right:18px;background:linear-gradient(155deg,#2a1d08,#140f06);border:1px solid rgba(245,158,11,.85);border-radius:14px;padding:12px 16px;box-shadow:0 16px 38px rgba(0,0,0,.75);z-index:90;display:none;align-items:center;gap:12px;max-width:360px}
+.wudu-toast.show{display:flex}
+.wudu-toast-txt{font-size:13px;color:#fde68a;line-height:1.35;font-weight:600}
+.wudu-toast-ok{background:rgba(16,185,129,.22);border:1px solid rgba(16,185,129,.65);color:#6ee7b7;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.wudu-toast-ok:hover{background:rgba(16,185,129,.35)}</style><style>.topbar{padding:10px 16px;gap:12px;flex-wrap:wrap}
+.brand,.ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.city-btn,.btn{height:36px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:all .18s ease;line-height:1}
+.btn.icon-only{width:36px;padding:0;font-size:15px}
+.ctrl-sep{width:1px;height:20px;background:rgba(229,193,88,.22);margin:0 2px;flex-shrink:0}</style><style>@keyframes toastShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.wudu-toast.shake { animation: toastShake .4s ease-in-out; border-color: rgba(239,68,68,.85) !important; background: linear-gradient(155deg, #2d1111, #160909) !important; }
+.wudu-toast.shake .wudu-toast-txt { color: #fca5a5 !important; }
+.chk.no-wudu { border-color: rgba(245,158,11,.55) !important; background: rgba(245,158,11,.08) !important; }</style><style>.topbar{padding:9px 14px;gap:8px;flex-wrap:nowrap !important;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand-title{display:flex;flex-direction:column;justify-content:center;line-height:1.1}
+.brand-main{font-size:clamp(15px,1.2vw,18px);font-weight:800;letter-spacing:.8px;background:linear-gradient(135deg,#fff6cc 20%,#e5c158 75%,#b88a28);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-sub{font-size:9.5px;font-weight:600;letter-spacing:1.4px;color:var(--mut);text-transform:uppercase;margin-top:2px}
+.ctrls{display:flex;align-items:center;gap:clamp(4px,.45vw,7px);flex-wrap:nowrap !important;min-width:0}
+.city-btn,.btn{height:34px;padding:0 clamp(8px,.75vw,11px);border-radius:9px;font-size:clamp(11.5px,.85vw,12.5px);font-weight:600;gap:5px}
+.btn.icon-only{width:34px;min-width:34px;padding:0;font-size:14px}
+#wuduBtn{min-width:142px;justify-content:center}
+.ctrl-sep{width:1px;height:18px;background:rgba(229,193,88,.22);margin:0 1px;flex-shrink:0}
+.city-menu{left:auto !important;right:0 !important}</style><style>.brand{display:flex !important;align-items:center !important;gap:12px !important}
+.brand-title{display:flex !important;flex-direction:column !important;justify-content:center !important;line-height:1.15}
+.brand-main{font-size:18px;font-weight:800;letter-spacing:.9px;background:linear-gradient(135deg,#fff6cc 15%,#e5c158 75%,#b88a28);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.brand-sub{font-size:10px;font-weight:600;letter-spacing:1.5px;color:#8fa69c;text-transform:uppercase;margin-top:2px;white-space:nowrap}</style><style>.topbar{display:flex !important;flex-direction:column !important;align-items:stretch !important;padding:10px 16px !important;gap:9px !important}
+.top-row1{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;gap:12px !important}
+.ctrls{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;gap:6px !important;flex-wrap:nowrap !important;padding-top:8px !important;border-top:1px solid rgba(255,255,255,.08) !important}
+.ctrls .btn{flex:1 1 0 !important;min-width:0 !important;justify-content:center !important;padding:0 6px !important;font-size:clamp(11px,.85vw,13px) !important}
+.ctrls .btn.icon-only{flex:0 0 34px !important;width:34px !important;min-width:34px !important;padding:0 !important}
+#wuduBtn{flex:1.15 1 0 !important;min-width:136px !important}
+.ctrl-sep{flex:0 0 1px !important}
+.city-menu{left:auto !important;right:0 !important}</style><style>@keyframes nurSweep {
+  0% { background-position: 180% 50%; }
+  45%, 100% { background-position: -80% 50%; }
+}
+.brand-main {
+  background: linear-gradient(110deg, #b88a28 0%, #e5c158 32%, #ffffff 48%, #6ee7b7 52%, #e5c158 68%, #b88a28 100%) !important;
+  background-size: 250% 100% !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: nurSweep 5.5s ease-in-out infinite !important;
+  filter: drop-shadow(0 0 10px rgba(229,193,88,.18));
+}
+@keyframes logoStarPulse { 0%, 100% { opacity: .85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+.brand svg { transform-origin: center; animation: logoStarPulse 5.5s ease-in-out infinite; }</style><style>@keyframes nurBeamMain {
+  0% { background-position: 200% 50%; filter: drop-shadow(0 0 4px rgba(229,193,88,.15)); }
+  25% { filter: drop-shadow(0 0 14px rgba(255,246,204,.65)); }
+  50%, 100% { background-position: -100% 50%; filter: drop-shadow(0 0 4px rgba(229,193,88,.15)); }
+}
+@keyframes nurBeamSub {
+  0%, 15% { background-position: -100% 50%; }
+  65%, 100% { background-position: 200% 50%; }
+}
+.brand-main {
+  display: inline-block !important;
+  background-image: linear-gradient(105deg, #9c7218 0%, #d4af37 38%, #ffffff 48%, #a7f3d0 52%, #d4af37 62%, #9c7218 100%) !important;
+  background-size: 300% 100% !important;
+  background-repeat: no-repeat !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: nurBeamMain 4s ease-in-out infinite !important;
+}
+.brand-sub {
+  display: inline-block !important;
+  background-image: linear-gradient(105deg, #647a70 0%, #8fa69c 40%, #ffe082 50%, #8fa69c 60%, #647a70 100%) !important;
+  background-size: 300% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: nurBeamSub 4s ease-in-out infinite !important;
+}</style><style>@keyframes nurBreathe {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(229,193,88,.18)); opacity: .92; }
+  50% { filter: drop-shadow(0 0 12px rgba(229,193,88,.55)) drop-shadow(0 0 22px rgba(16,185,129,.28)); opacity: 1; }
+}
+@keyframes starTwinkle {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(229,193,88,.25)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 10px rgba(255,246,204,.65)) drop-shadow(0 0 16px rgba(16,185,129,.35)); transform: scale(1.03); }
+}
+.brand-main {
+  display: inline-block !important;
+  background: linear-gradient(180deg, #fff8d6 0%, #f0cf6e 48%, #c4962c 100%) !important;
+  background-size: 100% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: nurBreathe 4.8s ease-in-out infinite !important;
+}
+.brand-sub {
+  display: inline-block !important;
+  background: none !important;
+  -webkit-text-fill-color: #7ea393 !important;
+  color: #7ea393 !important;
+  animation: none !important;
+  letter-spacing: 1.8px !important;
+}
+.brand svg {
+  transform-origin: center !important;
+  animation: starTwinkle 4.8s ease-in-out infinite !important;
+}</style><style>@media (max-width: 920px) {
+  html, body { height: auto !important; min-height: 100%; overflow-y: auto !important; overflow-x: hidden !important; }
+  .dash { display: flex !important; flex-direction: column !important; height: auto !important; min-height: 100vh; width: 100% !important; padding: 10px !important; gap: 12px !important; }
+  .topbar { padding: 10px 12px !important; gap: 10px !important; }
+  .ctrls { flex-wrap: wrap !important; justify-content: stretch !important; gap: 6px !important; }
+  .ctrls .btn { flex: 1 1 calc(50% - 6px) !important; min-width: 135px !important; height: 38px !important; font-size: 12.5px !important; }
+  .ctrls .btn.icon-only { flex: 0 0 38px !important; width: 38px !important; min-width: 38px !important; }
+  .ctrl-sep { display: none !important; }
+  .clock-card { padding: 14px 16px !important; flex-wrap: wrap; gap: 8px; }
+  .clock { font-size: 42px !important; }
+  .hero { padding: 16px !important; }
+  .hero-grid { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 18px !important; }
+  .n-name { font-size: 38px !important; }
+  .cd { font-size: 56px !important; }
+  .info-pills { width: 100% !important; }
+  .pill { width: 100% !important; max-width: 100% !important; white-space: normal !important; line-height: 1.35 !important; }
+  .med-wrap { align-self: center !important; margin-top: 4px !important; }
+  .med-svg { width: 225px !important; height: 225px !important; }
+  .bot-row { grid-template-columns: 1fr !important; gap: 12px !important; }
+  .right { padding: 14px !important; }
+  .prow { padding: 10px 12px !important; }
+  .chk { width: 32px !important; height: 32px !important; }
+  .footer-ayat { padding: 12px 14px !important; font-size: 13px !important; line-height: 1.4 !important; }
+  .dua-modal { padding: 10px !important; }
+  .dua-box { max-height: 90vh !important; }
+  .wudu-tabs { flex-direction: column !important; align-items: stretch !important; }
+  .wudu-tab-grp { display: flex !important; width: 100% !important; }
+  .wtab { flex: 1 !important; text-align: center !important; }
+  .wudu-toast { left: 10px !important; right: 10px !important; top: auto !important; bottom: 14px !important; max-width: none !important; }
+}</style></head>
+<body class="">
+<div class="dash">
+  <div class="card topbar"><div id="topRow1" style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px;"><div class="brand">
+      <svg width="42" height="42" viewBox="0 0 64 64" fill="none"><defs>  <linearGradient id="gr" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">    <stop offset="0%" stop-color="#fff6cc"></stop>    <stop offset="50%" stop-color="#e5c158"></stop>    <stop offset="100%" stop-color="#9e791e"></stop>  </linearGradient>  <radialGradient id="nurGlow" cx="50%" cy="50%" r="50%">    <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"></stop>    <stop offset="100%" stop-color="#091e17" stop-opacity="1"></stop>  </radialGradient></defs><rect x="11" y="11" width="42" height="42" rx="9" stroke="url(#gr)" stroke-width="1.4" opacity=".65"></rect><rect x="11" y="11" width="42" height="42" rx="9" transform="rotate(45 32 32)" stroke="url(#gr)" stroke-width="1.4" opacity=".65"></rect><circle cx="32" cy="32" r="20" fill="url(#nurGlow)" stroke="url(#gr)" stroke-width="2"></circle><circle cx="32" cy="32" r="16.5" fill="none" stroke="#10b981" stroke-width="0.9" stroke-dasharray="2 3" opacity=".7"></circle><path d="M35.5 20.5a11.5 11.5 0 1 0 8.5 18.8 9.2 9.2 0 1 1-8.5-18.8z" fill="url(#gr)"></path><path d="M40.5 22.5L41.6 25.4L44.5 26.5L41.6 27.6L40.5 30.5L39.4 27.6L36.5 26.5L39.4 25.4Z" fill="#fff6cc"></path></svg>
+      
+    <div id="brandTitle" class="brand-title"><span class="brand-main">NUR TIME</span><span class="brand-sub">Время намаза</span></div></div><div class="city-sel" id="citySel" style="position: relative; display: inline-flex; flex-shrink: 0;"><button class="city-btn" id="cityBtn" type="button" style="display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(229,193,88,.35);color:#f3f6f4;font-size:13.5px;font-weight:600;cursor:pointer"><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5.33" fill="#fff"></rect><rect y="5.33" width="24" height="5.33" fill="#0039a6"></rect><rect y="10.66" width="24" height="5.34" fill="#d52b1e"></rect></svg><span>Домодедово</span><span style="opacity:.6;font-size:11px">▼</span></button><div class="city-menu" id="cityMenu" style="right:0;left:auto;z-index:60"><div class="city-opt " data-id="almaty"><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="16" fill="#00afca"></rect><circle cx="12" cy="8" r="3" fill="#fec50c"></circle></svg><span>Алматы</span></div><div class="city-opt " data-id="bishkek"><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="16" fill="#e8112d"></rect><circle cx="12" cy="8" r="3.2" fill="#ffef00"></circle></svg><span>Бишкек</span></div><div class="city-opt active" data-id="domodedovo"><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5.33" fill="#fff"></rect><rect y="5.33" width="24" height="5.33" fill="#0039a6"></rect><rect y="10.66" width="24" height="5.34" fill="#d52b1e"></rect></svg><span>Домодедово</span></div><div class="city-opt " data-id="dushanbe"><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="4.5" fill="#cc0000"></rect><rect y="4.5" width="24" height="7" fill="#fff"></rect><rect y="11.5" width="24" height="4.5" fill="#006600"></rect><circle cx="12" cy="8" r="1.6" fill="#f8c300"></circle></svg><span>Душанбе</span></div><div class="city-opt " data-id="kazan"><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5.33" fill="#fff"></rect><rect y="5.33" width="24" height="5.33" fill="#0039a6"></rect><rect y="10.66" width="24" height="5.34" fill="#d52b1e"></rect></svg><span>Казань</span></div><div class="city-opt " data-id="makkah"><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="16" fill="#006c35"></rect><rect x="6" y="10.5" width="12" height="1.3" rx=".6" fill="#fff"></rect><rect x="7" y="5.5" width="10" height="2.4" rx="1" fill="#fff"></rect></svg><span>Мекка</span></div><div class="city-opt " data-id="moscow"><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5.33" fill="#fff"></rect><rect y="5.33" width="24" height="5.33" fill="#0039a6"></rect><rect y="10.66" width="24" height="5.34" fill="#d52b1e"></rect></svg><span>Москва</span></div><div class="city-opt " data-id="tashkent"><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5" fill="#0099b5"></rect><rect y="5" width="24" height=".6" fill="#ce1126"></rect><rect y="5.6" width="24" height="4.8" fill="#fff"></rect><rect y="10.4" width="24" height=".6" fill="#ce1126"></rect><rect y="11" width="24" height="5" fill="#1eb53a"></rect></svg><span>Ташкент</span></div></div></div></div>
+    
+    <div class="ctrls"><button class="btn" id="madhabBtn" type="button">📖 Мазхаб: Ханафи</button><span class="ctrl-sep"></span><button class="btn wudu-btn on" id="wuduBtn" type="button">💧 Вуду: Есть</button><button class="btn" id="duaBtn" type="button">🤲 Дуа после намаза</button><span class="ctrl-sep"></span><button class="btn" id="viewBtn" type="button">👁 Вид: Стандарт</button><button class="btn on" id="soundBtn" type="button">🔔 Звук вкл</button><button class="btn" id="testBtn" type="button" title="Принудительно пересчитать время намазов и календарь на текущий момент">🔄 Обновить</button><button class="btn icon-only" id="fsBtn" type="button" title="На весь экран">⛶</button></div>
+  </div>
+
+  <div class="left">
+    <div class="card clock-card">
+      <div class="clock" id="clock">23:46<span>:43</span></div>
+      <div class="dates">
+        <div class="gdate" id="gdate">четверг, 24 декабря 2026 г.</div>
+        <div class="hdate" id="hdate">15 раджаб 1448 г. AH</div>
+      </div>
+    </div>
+
+    <div class="card hero">
+      <div class="hero-grid">
+        <div>
+          <div class="badge" id="badge">🕌 Следующий намаз</div>
+          <div class="n-name" id="nname">Фаджр</div>
+          <div class="n-at" id="nat">Начало в 06:35</div>
+          <div class="cd" id="cd">06:48:24</div>
+          <div class="info-pills">
+            <div class="pill" id="makruhPill">✅ Благоприятное время для нафиль-намазов</div>
+            <div class="pill sunnah" id="eventPill">🌕 Сегодня «Белый день» (15-е число) — пост по Сунне</div>
+          <div id="wuduWarnPill" class="pill wudu-warn" style="display: none;">💧 Напоминание: обновите вуду перед намазом</div></div>
+        </div>
+        <div class="med-wrap" id="tasbihBtn" title="Нажмите для счёта тасбиха (33 → 33 → 34)">
+          <svg class="med-svg" viewBox="0 0 200 200" fill="none"><defs>
+  <radialGradient id="medCore" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#12352b"></stop><stop offset="100%" stop-color="#06120e"></stop></radialGradient>
+  <linearGradient id="goldRing" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff3b0"></stop><stop offset="50%" stop-color="#e5c158"></stop><stop offset="100%" stop-color="#9c751c"></stop></linearGradient>
+</defs>
+<circle cx="100" cy="100" r="95" fill="rgba(229,193,88,0.05)" class="t-glow"></circle>
+<g class="cw">
+  <circle cx="100" cy="100" r="92" stroke="url(#goldRing)" stroke-width="1.1" stroke-dasharray="2 6" opacity=".75"></circle>
+  <rect x="34" y="34" width="132" height="132" rx="10" stroke="url(#goldRing)" stroke-width="1.2" opacity=".42"></rect>
+  <rect x="34" y="34" width="132" height="132" rx="10" transform="rotate(45 100 100)" stroke="#10b981" stroke-width="1.2" opacity=".5"></rect>
+</g>
+<g class="ccw">
+  <polygon points="100,24 114,86 176,100 114,114 100,176 86,114 24,100 86,86" stroke="#ffe082" stroke-width="1" fill="rgba(16,185,129,0.04)" opacity=".65"></polygon>
+</g>
+<g id="tBeads"><circle class="bead" cx="100.0" cy="36.0" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="112.1" cy="37.2" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="123.8" cy="40.6" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="134.6" cy="46.2" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="144.2" cy="53.7" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="152.1" cy="62.9" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="158.2" cy="73.4" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="162.2" cy="84.9" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="163.9" cy="97.0" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="163.3" cy="109.1" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="160.5" cy="120.9" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="155.4" cy="132.0" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="148.4" cy="141.9" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="139.6" cy="150.3" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="129.3" cy="156.9" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="118.0" cy="161.4" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="106.1" cy="163.7" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="93.9" cy="163.7" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="82.0" cy="161.4" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="70.7" cy="156.9" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="60.4" cy="150.3" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="51.6" cy="141.9" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="44.6" cy="132.0" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="39.5" cy="120.9" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="36.7" cy="109.1" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="36.1" cy="97.0" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="37.8" cy="84.9" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="41.8" cy="73.4" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="47.9" cy="62.9" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="55.8" cy="53.7" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="65.4" cy="46.2" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="76.2" cy="40.6" r="2.1" fill="rgba(229,193,88,0.22)"></circle><circle class="bead" cx="87.9" cy="37.2" r="2.1" fill="rgba(229,193,88,0.22)"></circle></g>
+<circle id="tRipple" cx="100" cy="100" r="44" class="t-ripple run"></circle>
+<circle cx="100" cy="100" r="46" fill="url(#medCore)" stroke="url(#goldRing)" stroke-width="2.2"></circle>
+<circle cx="100" cy="100" r="41.5" fill="none" stroke="rgba(16,185,129,.35)" stroke-width="1"></circle>
+<text id="tCount" x="100" y="98" text-anchor="middle" fill="#fff6cc" font-size="25" font-weight="800" style="letter-spacing:-.5px">0/33</text>
+<text id="tPhrase" x="100" y="118" text-anchor="middle" fill="#6ee7b7" font-size="9.8" font-weight="700" style="letter-spacing:.2px">Субханаллах</text></svg>
+          <div class="tasbih-hint"><span id="tModeBtn" title="Переключить лимит (33 или 100)" style="background: rgba(229, 193, 88, 0.14); border: 1px solid rgba(229, 193, 88, 0.38); color: rgb(255, 224, 130); padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; cursor: pointer;">Лимит: 33</span><span>Клик — зикр</span><span class="tasbih-rst" id="tReset">Сброс</span></div>
+        </div>
+      </div>
+      <div class="prog">
+        <div class="prog-lbl"><span id="prevLbl">Идёт время: Иша</span><span id="pctLbl">44%</span></div>
+        <div class="track"><div class="fill" id="pfill" style="width: 44%;"></div></div>
+      </div>
+    </div>
+
+    <div class="bot-row">
+      <div class="card mcard">
+        <div>
+          <div class="mtitle">🌙 Время Тахаджуда (⅓ ночи)</div>
+          <div class="mval" id="tahajjud">01:49 – 06:35</div>
+          <div class="msub" id="midnight">Середина ночи: 23:26</div>
+        </div>
+      </div>
+      <div class="card mcard">
+        <div>
+          <div class="mtitle">🕋 Направление Киблы</div>
+          <div class="mval" id="qibla">177° Юг</div>
+          <div class="msub">Азимут на Мекку</div>
+        </div>
+        <svg id="qarrow" width="44" height="44" viewBox="0 0 46 46" style="transition: transform 0.6s; transform: rotate(177deg);">
+          <circle cx="23" cy="23" r="21" stroke="rgba(229,193,88,.4)" stroke-width="1.5" fill="rgba(229,193,88,.07)"></circle>
+          <polygon points="23,7 29,28 23,23 17,28" fill="#ffe082"></polygon>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="card right">
+    <svg class="rub-bg" viewBox="0 0 100 100" fill="none" stroke="#e5c158" stroke-width="1.5">
+      <rect x="20" y="20" width="60" height="60"></rect><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"></rect><circle cx="50" cy="50" r="18"></circle>
+    </svg>
+    <div class="s-head">
+      <div class="s-title" id="stitle"><span>Намазы •</span><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5.33" fill="#fff"></rect><rect y="5.33" width="24" height="5.33" fill="#0039a6"></rect><rect y="10.66" width="24" height="5.34" fill="#d52b1e"></rect></svg><span>Домодедово</span></div>
+      <div class="badges-r">
+        <div class="t-badge s-badge" id="streakBadge">🔥 0 дн.</div>
+        <div class="t-badge" id="tbadge">✓ 4 / 5</div>
+      </div>
+    </div>
+    <div class="plist" id="plist"><div class="prow done"><div class="rakat-tip">Ракааты: 2 Сунна • 2 Фард</div><div class="pleft"><div class="picon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a7 7 0 0 0 7 7 7 7 0 1 1-7-7z"></path><path d="M3 20h18"></path></svg></div><div><div class="pname">Фаджр</div><div class="psub">Рассветный</div></div></div><div class="pright"><div class="ptime-box"><div class="ptime">06:35</div><span class="pstatus" style="color:#6ee7b7">Совершён ✓</span></div><button class="chk" type="button" onclick="togglePrayer('fajr','2026-12-24',true)" title="Отметить совершение">✓</button></div></div><div class="prow"><div class="rakat-tip">Нафиль запрещён ~15 мин после восхода</div><div class="pleft"><div class="picon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M4.9 10.9l2.8 2.8M2 18h2M20 18h2M16.2 13.8l2.8-2.8M22 22H2M8 18a4 4 0 0 1 8 0"></path></svg></div><div><div class="pname">Восход</div><div class="psub">Окончание Фаджра</div></div></div><div class="pright"><div class="ptime-box"><div class="ptime">08:55</div></div><div style="width:27px"></div></div></div><div class="prow done"><div class="rakat-tip">Ракааты: 4 Сунна • 4 Фард • 2 Сунна</div><div class="pleft"><div class="picon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></div><div><div class="pname">Зухр</div><div class="psub">Полуденный</div></div></div><div class="pright"><div class="ptime-box"><div class="ptime">12:36</div><span class="pstatus" style="color:#6ee7b7">Совершён ✓</span></div><button class="chk" type="button" onclick="togglePrayer('dhuhr','2026-12-24',true)" title="Отметить совершение">✓</button></div></div><div class="prow done"><div class="rakat-tip">Ракааты: 4 Фард</div><div class="pleft"><div class="picon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="4"></circle><path d="M12 5v2M5.6 7.6l1.4 1.4M18.4 7.6l-1.4 1.4M3 19h18"></path></svg></div><div><div class="pname">Аср</div><div class="psub">Послеполуденный</div></div></div><div class="pright"><div class="ptime-box"><div class="ptime">14:26</div><span class="pstatus" style="color:#6ee7b7">Совершён ✓</span></div><button class="chk" type="button" onclick="togglePrayer('asr','2026-12-24',true)" title="Отметить совершение">✓</button></div></div><div class="prow done"><div class="rakat-tip">Ракааты: 3 Фард • 2 Сунна</div><div class="pleft"><div class="picon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10v6M8 14l4-4 4 4M3 19h18M6 19a6 6 0 0 1 12 0"></path></svg></div><div><div class="pname">Магриб</div><div class="psub">Вечерний</div></div></div><div class="pright"><div class="ptime-box"><div class="ptime">16:17</div><span class="pstatus" style="color:#6ee7b7">Совершён ✓</span></div><button class="chk" type="button" onclick="togglePrayer('maghrib','2026-12-24',true)" title="Отметить совершение">✓</button></div></div><div class="prow cur"><div class="rakat-tip">Ракааты: 4 Фард • 2 Сунна • 3 Витр</div><div class="pleft"><div class="picon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg></div><div><div class="pname">Иша</div><div class="psub">Ночной</div></div></div><div class="pright"><div class="ptime-box"><div class="ptime">18:28</div><span class="pstatus" style="color:var(--gold2)">Текущее время</span></div><button class="chk" type="button" onclick="togglePrayer('isha','2026-12-24',true)" title="Отметить совершение">✓</button></div></div></div>
+    <div class="s-foot">
+      <div class="week-dots" id="weekDots"><div class="wday"><div class="wdot full "></div><span>Пн</span></div><div class="wday"><div class="wdot full "></div><span>Вт</span></div><div class="wday"><div class="wdot  "></div><span>Ср</span></div><div class="wday"><div class="wdot part tod"></div><span>Чт</span></div><div class="wday"><div class="wdot  "></div><span>Пт</span></div><div class="wday"><div class="wdot  "></div><span>Сб</span></div><div class="wday"><div class="wdot  "></div><span>Вс</span></div></div>
+      <div id="footRight"><span class="method-note">Метод: MWL (Ханафи)</span></div>
+    </div>
+  </div>
+
+  <div class="card footer-ayat" title="Нажмите, чтобы показать следующий аят или хадис" style="cursor: pointer;">«Будьте внимательны к намазам, и особенно к среднему (Аср) намазу, и стойте перед Аллахом смиренно». (Коран, 2:238)</div>
+</div>
+
+
+
+<script>const FLAGS={
+  RU:'<svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5.33" fill="#fff"/><rect y="5.33" width="24" height="5.33" fill="#0039a6"/><rect y="10.66" width="24" height="5.34" fill="#d52b1e"/></svg>',
+  TJ:'<svg class="flag" viewBox="0 0 24 16"><rect width="24" height="4.5" fill="#cc0000"/><rect y="4.5" width="24" height="7" fill="#fff"/><rect y="11.5" width="24" height="4.5" fill="#006600"/><circle cx="12" cy="8" r="1.6" fill="#f8c300"/></svg>',
+  UZ:'<svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5" fill="#0099b5"/><rect y="5" width="24" height=".6" fill="#ce1126"/><rect y="5.6" width="24" height="4.8" fill="#fff"/><rect y="10.4" width="24" height=".6" fill="#ce1126"/><rect y="11" width="24" height="5" fill="#1eb53a"/></svg>',
+  KZ:'<svg class="flag" viewBox="0 0 24 16"><rect width="24" height="16" fill="#00afca"/><circle cx="12" cy="8" r="3" fill="#fec50c"/></svg>',
+  KG:'<svg class="flag" viewBox="0 0 24 16"><rect width="24" height="16" fill="#e8112d"/><circle cx="12" cy="8" r="3.2" fill="#ffef00"/></svg>',
+  SA:'<svg class="flag" viewBox="0 0 24 16"><rect width="24" height="16" fill="#006c35"/><rect x="6" y="10.5" width="12" height="1.3" rx=".6" fill="#fff"/><rect x="7" y="5.5" width="10" height="2.4" rx="1" fill="#fff"/></svg>'
+};
+const CITIES=[
+  {id:'almaty',name:'Алматы',country:'KZ',lat:43.222,lon:76.8512,tz:5,fajrA:18,ishaA:17,off:{fajr:0,dhuhr:2,maghrib:2,isha:0}},
+  {id:'bishkek',name:'Бишкек',country:'KG',lat:42.8746,lon:74.5698,tz:6,fajrA:18,ishaA:17,off:{fajr:0,dhuhr:2,maghrib:2,isha:0}},
+  {id:'domodedovo',name:'Домодедово',country:'RU',lat:55.4369,lon:37.767,tz:3,fajrA:18,ishaA:17,off:{fajr:-2,dhuhr:2,maghrib:3,isha:4}},
+  {id:'dushanbe',name:'Душанбе',country:'TJ',lat:38.5598,lon:68.787,tz:5,fajrA:18,ishaA:17,off:{fajr:0,dhuhr:2,maghrib:2,isha:0}},
+  {id:'kazan',name:'Казань',country:'RU',lat:55.7961,lon:49.1064,tz:3,fajrA:18,ishaA:17,off:{fajr:-2,dhuhr:2,maghrib:3,isha:4}},
+  {id:'makkah',name:'Мекка',country:'SA',lat:21.3891,lon:39.8579,tz:3,fajrA:18.5,ishaA:18.5,off:{fajr:0,dhuhr:1,maghrib:0,isha:0}},
+  {id:'moscow',name:'Москва',country:'RU',lat:55.7558,lon:37.6173,tz:3,fajrA:18,ishaA:17,off:{fajr:-2,dhuhr:2,maghrib:3,isha:4}},
+  {id:'tashkent',name:'Ташкент',country:'UZ',lat:41.2995,lon:69.2401,tz:5,fajrA:18,ishaA:17,off:{fajr:0,dhuhr:2,maghrib:2,isha:0}}
+];
+const ICONS={
+  fajr:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a7 7 0 0 0 7 7 7 7 0 1 1-7-7z"/><path d="M3 20h18"/></svg>',
+  sunrise:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M4.9 10.9l2.8 2.8M2 18h2M20 18h2M16.2 13.8l2.8-2.8M22 22H2M8 18a4 4 0 0 1 8 0"/></svg>',
+  dhuhr:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  asr:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="4"/><path d="M12 5v2M5.6 7.6l1.4 1.4M18.4 7.6l-1.4 1.4M3 19h18"/></svg>',
+  maghrib:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10v6M8 14l4-4 4 4M3 19h18M6 19a6 6 0 0 1 12 0"/></svg>',
+  isha:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>'
+};
+const RAKATS={fajr:'Ракааты: 2 Сунна • 2 Фард',sunrise:'Нафиль запрещён ~15 мин после восхода',dhuhr:'Ракааты: 4 Сунна • 4 Фард • 2 Сунна',asr:'Ракааты: 4 Сунна • 4 Фард',maghrib:'Ракааты: 3 Фард • 2 Сунна',isha:'Ракааты: 4 Фард • 2 Сунна • 3 Витр'};
+const FARD_KEYS=['fajr','dhuhr','asr','maghrib','isha'];
+let st={city:localStorage.getItem('nw_city')||'domodedovo',madhab:localStorage.getItem('nw_madhab')||'hanafi',sound:localStorage.getItem('nw_sound')!=='false',tasbih:parseInt(localStorage.getItem('nw_tasbih')||'0',10),tTarget:parseInt(localStorage.getItem('nw_ttarget')||'33',10),log:JSON.parse(localStorage.getItem('nw_log')||'{}'),alerted:{}};
+let actx=null;
+function playChime(m='adhan'){
+  if(!st.sound&&m!=='test')return;
+  try{
+    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    const now=actx.currentTime;
+    const patterns={warn30:{notes:[261.63,329.63,392.00,523.25],step:.55,dur:2.4,vol:.11},warn10:{notes:[329.63,392.00,493.88,659.25,587.33],step:.45,dur:2.2,vol:.12},adhan:{notes:[261.63,329.63,392.00,415.30,523.25,659.25,523.25,392.00],step:.52,dur:2.8,vol:.13},test:{notes:[261.63,329.63,392.00,415.30,523.25,659.25,783.99],step:.46,dur:2.6,vol:.13}};
+    const cfg=patterns[m]||patterns.adhan;
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(1600,now);lp.connect(actx.destination);
+    cfg.notes.forEach((f,i)=>{
+      const t=now+i*cfg.step,o1=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain(),g2=actx.createGain();
+      o1.type='sine';o2.type='sine';o1.frequency.setValueAtTime(f,t);o2.frequency.setValueAtTime(f*1.5,t);
+      g2.gain.setValueAtTime(.22,t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(cfg.vol,t+.14);g.gain.exponentialRampToValueAtTime(.0001,t+cfg.dur);
+      o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(lp);o1.start(t);o2.start(t);o1.stop(t+cfg.dur+.05);o2.stop(t+cfg.dur+.05);
+    });
+  }catch(e){}
+}
+function calcPrayers(dObj,c,madhab){
+  const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+  const Y=dObj.getFullYear(),M=dObj.getMonth()+1,D=dObj.getDate();
+  const jd=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+D-1524.5,d=jd-2451545;
+  const g=(357.529+.98560028*d)%360,q=(280.459+.98564736*d)%360;
+  const L=(q+1.915*Math.sin(rad(g))+.02*Math.sin(rad(2*g)))%360,e=23.439-.00000036*d;
+  const decl=deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L))));
+  const ra=deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)),Math.cos(rad(L))))/15;
+  const eqt=(q/15)-((ra+24)%24),tr=12+c.tz-(c.lon/15)-eqt;
+  const ha=a=>{const ch=(Math.sin(rad(a))-Math.sin(rad(c.lat))*Math.sin(rad(decl)))/(Math.cos(rad(c.lat))*Math.cos(rad(decl)));return ch>1?0:ch<-1?12:deg(Math.acos(ch))/15;};
+  const sf=madhab==='hanafi'?2:1,asrA=deg(Math.atan(1/(sf+Math.tan(rad(Math.abs(c.lat-decl))))));
+  return{fajr:tr-ha(-c.fajrA)+(c.off.fajr||0)/60,sunrise:tr-ha(-.833),dhuhr:tr+(c.off.dhuhr||0)/60,asr:tr+ha(asrA),maghrib:tr+ha(-.833)+(c.off.maghrib||0)/60,isha:tr+ha(-c.ishaA)+(c.off.isha||0)/60};
+}
+function calcQibla(lat,lon){const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI,mLat=rad(21.4225),mLon=rad(39.8262),pLat=rad(lat),pLon=rad(lon),az=Math.round((deg(Math.atan2(Math.sin(mLon-pLon),Math.cos(pLat)*Math.tan(mLat)-Math.sin(pLat)*Math.cos(mLon-pLon)))+360)%360);return{az,dir:['Север','СВ','Восток','ЮВ','Юг','ЮЗ','Запад','СЗ'][Math.round(az/45)%8]};}
+function fmt(h){h=((h%24)+24)%24;const hh=Math.floor(h),mm=Math.round((h-hh)*60);return String((hh+Math.floor(mm/60))%24).padStart(2,'0')+':'+String(mm%60).padStart(2,'0');}
+function getCityNow(c){const n=new Date();return new Date(n.getTime()+n.getTimezoneOffset()*60000+c.tz*3600000);}
+function dKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function getHijriParts(d){const p=new Intl.DateTimeFormat('en-u-ca-islamic',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);return{hd:parseInt(p.find(x=>x.type==='day').value,10),hm:parseInt(p.find(x=>x.type==='month').value,10)};}
+function getHijriInfo(now){
+  try{
+    const {hd,hm}=getHijriParts(now),dow=now.getDay();
+    const tom=new Date(now);tom.setDate(tom.getDate()+1);const {hd:thd,hm:thm}=getHijriParts(tom),tdow=tom.getDay();
+    const aft=new Date(now);aft.setDate(aft.getDate()+2);const {hd:ahd,hm:ahm}=getHijriParts(aft);
+    if(hm===9)return '🌙 Месяц Рамадан ('+hd+'-й день поста)';
+    if(hm===12&&hd===9)return '🕋 Сегодня День Арафа — великий день поста и дуа';
+    if([13,14,15].includes(hd))return '🌕 Сегодня «Белый день» ('+hd+'-е число) — пост по Сунне';
+    if(dow===1||dow===4)return '✨ Сегодня '+(dow===1?'понедельник':'четверг')+' — желательный пост по Сунне';
+    if(thm===9&&thd===1)return '🔔 Напоминание: завтра начинается пост месяца Рамадан!';
+    if(ahm===9&&ahd===1)return '🔔 Напоминание: через 2 дня начинается пост месяца Рамадан';
+    if(thm===12&&thd===9)return '🔔 Напоминание: завтра День Арафа — приготовьтесь к посту';
+    if(thd===13)return '🔔 Напоминание: завтра «Белые дни» (13–15 Хиджры) — пост по Сунне';
+    if(ahd===13)return '🔔 Напоминание: через 2 дня «Белые дни» Хиджры — пост по Сунне';
+    if(tdow===1)return '🔔 Напоминание: завтра понедельник — желательный пост по Сунне';
+    if(tdow===4)return '🔔 Напоминание: завтра четверг — желательный пост по Сунне';
+    const dMon=(1-dow+7)%7||7,dThu=(4-dow+7)%7||7,nDays=Math.min(dMon,dThu),nName=dMon<dThu?'понедельника':'четверга';
+    const evs=[{m:9,d:1,n:'Рамадана'},{m:10,d:1,n:'Ид аль-Фитр'},{m:12,d:9,n:'Дня Арафа'},{m:12,d:10,n:'Ид аль-Адха'},{m:1,d:10,n:'Ашуры'}];
+    let best=999,bName='';evs.forEach(ev=>{let diff=(ev.m-hm)*29.53+(ev.d-hd);if(diff<0)diff+=354.36;const days=Math.round(diff);if(days>0&&days<best){best=days;bName=ev.n;}});
+    return '🌙 Пост '+nName+' через '+nDays+' дн.'+(bName?' • До '+bName+': ~'+best+' дн.':'');
+  }catch(e){return '🌙 Поминание Аллаха успокаивает сердца';}
+}
+(function(){const h=document.querySelector('.tasbih-hint');if(h&&!document.getElementById('tModeBtn')){const b=document.createElement('span');b.id='tModeBtn';b.style.cssText='background:rgba(229,193,88,.14);border:1px solid rgba(229,193,88,.38);color:#ffe082;padding:1px 6px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer';b.title='Переключить лимит (33 или 100)';h.prepend(b);}})();
+function updateTasbihUI(){
+  const mode=st.tTarget===100?100:33,mBtn=document.getElementById('tModeBtn');if(mBtn)mBtn.textContent='Лимит: '+mode;
+  if(mode===100){const ph=['Субханаллах','Альхамдулиллях','Аллаху Акбар','Астагфируллах'],cy=st.tasbih%400;document.getElementById('tCount').textContent=(cy%100)+'/100';document.getElementById('tPhrase').textContent=ph[Math.floor(cy/100)];}
+  else{const cy=st.tasbih%133;let cur=cy,max=33,ph='Субханаллах';if(cy>=33&&cy<66){cur=cy-33;max=33;ph='Альхамдулиллях';}else if(cy>=66&&cy<100){cur=cy-66;max=34;ph='Аллаху Акбар';}else if(cy>=100){cur=cy-100;max=33;ph='Астагфируллах';}document.getElementById('tCount').textContent=cur+'/'+max;document.getElementById('tPhrase').textContent=ph;}
+}
+function renderCityMenu(){
+  const c=CITIES.find(x=>x.id===st.city)||CITIES[2];
+  document.getElementById('cityBtn').innerHTML=FLAGS[c.country]+'<span>'+c.name+'</span><span style="opacity:.6;font-size:11px">▼</span>';
+  document.getElementById('cityMenu').innerHTML=CITIES.map(x=>'<div class="city-opt '+(x.id===c.id?'active':'')+'" data-id="'+x.id+'">'+FLAGS[x.country]+'<span>'+x.name+'</span></div>').join('');
+  document.querySelectorAll('.city-opt').forEach(el=>el.onclick=()=>{st.city=el.dataset.id;localStorage.setItem('nw_city',st.city);document.getElementById('citySel').classList.remove('open');renderCityMenu();tick();});
+  const q=calcQibla(c.lat,c.lon);document.getElementById('qibla').textContent=q.az+'° '+q.dir;document.getElementById('qarrow').style.transform='rotate('+q.az+'deg)';document.getElementById('stitle').textContent='Намазы • '+c.name;
+}
+function togglePrayer(k,ds,ok){const v=!!(st.log[ds]&&st.log[ds][k]);if(!ok&&!v)return;if(!st.log[ds])st.log[ds]={};st.log[ds][k]=!v;localStorage.setItem('nw_log',JSON.stringify(st.log));tick();}
+function calcStreak(ts,now){let s=0;if(FARD_KEYS.every(k=>st.log[ts]&&st.log[ts][k]))s++;for(let i=1;i<=365;i++){const d=new Date(now);d.setDate(d.getDate()-i);const k=dKey(d);if(FARD_KEYS.every(p=>st.log[k]&&st.log[k][p]))s++;else break;}return s;}
+function renderWeekDots(now,ts){const days=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];let h='';for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const k=dKey(d),cnt=FARD_KEYS.filter(p=>st.log[k]&&st.log[k][p]).length,cls=cnt===5?'full':cnt>0?'part':'',tod=k===ts?'tod':'';h+='<div class="wday"><div class="wdot '+cls+' '+tod+'" title="'+k+': '+cnt+'/5"></div><span>'+days[d.getDay()]+'</span></div>';}document.getElementById('weekDots').innerHTML=h;}
+function tick(){
+  const c=CITIES.find(x=>x.id===st.city)||CITIES[2],now=getCityNow(c);
+  const hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0'),ss=String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').innerHTML=hh+':'+mm+'<span>:'+ss+'</span>';
+  try{document.getElementById('gdate').textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);document.getElementById('hdate').textContent=new Intl.DateTimeFormat('ru-RU-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(now);}catch(e){}
+  document.getElementById('eventPill').textContent=getHijriInfo(now);
+  const p=calcPrayers(now,c,st.madhab),curH=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600,isFri=now.getDay()===5;
+  const list=[{k:'fajr',n:'Фаджр',t:p.fajr,fard:true},{k:'sunrise',n:'Восход',t:p.sunrise,fard:false},{k:'dhuhr',n:isFri?'Джума':'Зухр',t:p.dhuhr,fard:true},{k:'asr',n:'Аср',t:p.asr,fard:true},{k:'maghrib',n:'Магриб',t:p.maghrib,fard:true},{k:'isha',n:'Иша',t:p.isha,fard:true}];
+  const tom=new Date(now);tom.setDate(tom.getDate()+1);const pTom=calcPrayers(tom,c,st.madhab),nightLen=(24-p.maghrib)+pTom.fajr;
+  document.getElementById('tahajjud').textContent=fmt(p.maghrib+(nightLen*2)/3)+' – '+fmt(pTom.fajr);
+  document.getElementById('midnight').textContent='Середина ночи: '+fmt(p.maghrib+nightLen/2);
+  const mp=document.getElementById('makruhPill'),isMakruh=(curH>=p.sunrise&&curH<=p.sunrise+0.25)||(curH>=p.dhuhr-0.17&&curH<p.dhuhr)||(curH>=p.maghrib-0.25&&curH<p.maghrib);
+  mp.className=isMakruh?'pill makruh':'pill';mp.textContent=isMakruh?'⛔ Время макрух — нафиль-намазы нежелательны':'✅ Благоприятное время для нафиль-намазов';
+  let nextIdx=list.findIndex(x=>x.t>curH),prevTime,nextTime,nextObj,prevObj;
+  if(nextIdx===-1){nextObj={k:'fajr',n:'Фаджр',t:pTom.fajr+24};prevObj=list[list.length-1];prevTime=prevObj.t;nextTime=nextObj.t;}
+  else if(nextIdx===0){const yest=new Date(now);yest.setDate(yest.getDate()-1);const pYest=calcPrayers(yest,c,st.madhab);prevObj={k:'isha',n:'Иша',t:pYest.isha-24};nextObj=list[0];prevTime=prevObj.t;nextTime=nextObj.t;}
+  else{nextObj=list[nextIdx];prevObj=list[nextIdx-1];prevTime=prevObj.t;nextTime=nextObj.t;}
+  const diffSec=Math.max(0,Math.round((nextTime-curH)*3600)),ch=Math.floor(diffSec/3600),cm=Math.floor((diffSec%3600)/60),cs=diffSec%60;
+  document.getElementById('badge').textContent=nextObj.k==='sunrise'?'🌅 До восхода солнца':'🕌 Следующий намаз';
+  document.getElementById('nname').textContent=nextObj.n;document.getElementById('nat').textContent='Начало в '+fmt(nextObj.t);
+  document.getElementById('cd').textContent=String(ch).padStart(2,'0')+':'+String(cm).padStart(2,'0')+':'+String(cs).padStart(2,'0');
+  const pct=Math.min(100,Math.max(0,Math.round(((curH-prevTime)/(nextTime-prevTime))*100)));
+  document.getElementById('prevLbl').textContent='Идёт время: '+prevObj.n;document.getElementById('pctLbl').textContent=pct+'%';document.getElementById('pfill').style.width=pct+'%';
+  document.body.classList.remove('warn-30','warn-10');
+  if(nextObj.k!=='sunrise'){if(diffSec<=600&&diffSec>0)document.body.classList.add('warn-10');else if(diffSec<=1800&&diffSec>600)document.body.classList.add('warn-30');const aKey=dKey(now)+'_'+nextObj.k;if(diffSec===1800&&!st.alerted[aKey+'_30']){st.alerted[aKey+'_30']=1;playChime('warn30');}if(diffSec===600&&!st.alerted[aKey+'_10']){st.alerted[aKey+'_10']=1;playChime('warn10');}if(diffSec===0&&!st.alerted[aKey+'_0']){st.alerted[aKey+'_0']=1;playChime('adhan');}}
+  const todayStr=dKey(now),dayLog=st.log[todayStr]||{};let doneCount=0,missedKeys=[];
+  document.getElementById('plist').innerHTML=list.map((item,idx)=>{
+    const isStarted=curH>=item.t,isDone=item.fard&&!!dayLog[item.k];if(isDone)doneCount++;
+    const isNext=nextIdx===idx||(nextIdx===-1&&idx===0),isCur=(nextIdx===-1&&idx===list.length-1)||(nextIdx>0&&idx===nextIdx-1);
+    const isPast=isStarted&&!isCur,isMissed=item.fard&&isPast&&!isDone;if(isMissed)missedKeys.push(item.k);
+    let cls='prow';if(isDone)cls+=' done';else if(isNext)cls+=' active';else if(isCur)cls+=' cur';else if(isMissed)cls+=' missed';
+    let statusTxt='';if(isDone)statusTxt='<span class="pstatus" style="color:#6ee7b7">Совершён ✓</span>';else if(isNext)statusTxt='<span class="pstatus" style="color:#6ee7b7">Следующий</span>';else if(isCur)statusTxt='<span class="pstatus" style="color:var(--gold2)">Текущее время</span>';else if(isMissed)statusTxt='<span class="pstatus" style="color:#fca5a5">Пропущен</span>';
+    const chkBtn=item.fard?(isStarted||isDone?'<button class="chk" type="button" onclick="togglePrayer(\''+item.k+'\',\''+todayStr+'\',true)" title="Отметить совершение">✓</button>':'<button class="chk" type="button" disabled style="opacity:.3;cursor:not-allowed;color:rgba(255,255,255,.5);font-size:11px" title="Доступно после наступления времени ('+fmt(item.t)+')">🔒</button>'):'<div style="width:27px"></div>';
+    return '<div class="'+cls+'"><div class="rakat-tip">'+RAKATS[item.k]+'</div><div class="pleft"><div class="picon">'+ICONS[item.k]+'</div><div><div class="pname">'+item.n+'</div><div class="psub">'+(item.fard?'Обязательный':'Окончание Фаджра')+'</div></div></div><div class="pright"><div class="ptime-box"><div class="ptime">'+fmt(item.t)+'</div>'+statusTxt+'</div>'+chkBtn+'</div></div>';
+  }).join('');
+  document.getElementById('tbadge').textContent='✓ '+doneCount+' / 5';document.getElementById('streakBadge').textContent='🔥 '+calcStreak(todayStr,now)+' дн.';renderWeekDots(now,todayStr);
+  const fr=document.getElementById('footRight');
+  if(missedKeys.length>0){fr.innerHTML='<button class="qaza-btn" type="button" id="qazaBtn">Восполнить Каза ('+missedKeys.length+')</button>';document.getElementById('qazaBtn').onclick=()=>{if(!st.log[todayStr])st.log[todayStr]={};missedKeys.forEach(k=>st.log[todayStr][k]=true);localStorage.setItem('nw_log',JSON.stringify(st.log));tick();};}
+  else{fr.innerHTML='<span class="method-note">Метод: MWL ('+(st.madhab==='hanafi'?'Ханафи':'Шафии')+')</span>';}
+}
+document.getElementById('cityBtn').onclick=e=>{e.stopPropagation();document.getElementById('citySel').classList.toggle('open');};
+document.addEventListener('click',()=>document.getElementById('citySel').classList.remove('open'));
+const madhabBtn=document.getElementById('madhabBtn');madhabBtn.textContent='Мазхаб: '+(st.madhab==='hanafi'?'Ханафи':'Шафии');
+madhabBtn.onclick=()=>{st.madhab=st.madhab==='hanafi'?'shafii':'hanafi';localStorage.setItem('nw_madhab',st.madhab);madhabBtn.textContent='Мазхаб: '+(st.madhab==='hanafi'?'Ханафи':'Шафии');tick();};
+const soundBtn=document.getElementById('soundBtn');function syncSoundBtn(){soundBtn.textContent=st.sound?'🔔 Звук вкл':'🔕 Звук выкл';soundBtn.classList.toggle('on',st.sound);}syncSoundBtn();
+soundBtn.onclick=()=>{st.sound=!st.sound;localStorage.setItem('nw_sound',st.sound);syncSoundBtn();};
+document.getElementById('testBtn').onclick=()=>playChime('test');
+document.getElementById('fsBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{});};
+document.getElementById('tasbihBtn').onclick=e=>{if(e.target.id==='tReset'||e.target.id==='tModeBtn')return;st.tasbih++;localStorage.setItem('nw_tasbih',st.tasbih);updateTasbihUI();};
+const mBtn=document.getElementById('tModeBtn');if(mBtn)mBtn.onclick=e=>{e.stopPropagation();st.tTarget=st.tTarget===33?100:33;st.tasbih=0;localStorage.setItem('nw_ttarget',st.tTarget);localStorage.setItem('nw_tasbih',0);updateTasbihUI();};
+document.getElementById('tReset').onclick=e=>{e.stopPropagation();st.tasbih=0;localStorage.setItem('nw_tasbih',0);updateTasbihUI();};
+renderCityMenu();updateTasbihUI();tick();setInterval(tick,1000);
+function renderBeads(cur, max){
+  const g=document.getElementById('tBeads');if(!g)return;
+  const total=33,filled=Math.round((cur/max)*total);
+  let s='';
+  for(let i=0;i<total;i++){
+    const a=(i/total)*Math.PI*2 - Math.PI/2;
+    const x=(100+64*Math.cos(a)).toFixed(1),y=(100+64*Math.sin(a)).toFixed(1);
+    const on=i<filled,isCur=i===filled-1;
+    const r=isCur?3.6:(on?2.7:2.1);
+    const fill=isCur?'#6ee7b7':(on?'#ffe082':'rgba(229,193,88,0.22)');
+    s+='<circle class="bead" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
+  }
+  g.innerHTML=s;
+}
+function pulseTasbih(){
+  const rp=document.getElementById('tRipple');if(!rp)return;
+  rp.classList.remove('run');void rp.offsetWidth;rp.classList.add('run');
+}
+const _origUpd=updateTasbihUI;
+updateTasbihUI=function(){
+  _origUpd();
+  const txt=document.getElementById('tCount').textContent.split('/');
+  renderBeads(parseInt(txt[0],10)||0,parseInt(txt[1],10)||33);
+};
+const _tBtn=document.getElementById('tasbihBtn');
+if(_tBtn){const _oldClk=_tBtn.onclick;_tBtn.onclick=e=>{if(_oldClk)_oldClk(e);if(e.target.id!=='tReset'&&e.target.id!=='tModeBtn')pulseTasbih();};}
+updateTasbihUI();
+const _origRenderCity = renderCityMenu;
+renderCityMenu = function(){
+  _origRenderCity();
+  const c = CITIES.find(x=>x.id===st.city)||CITIES[2];
+  document.getElementById('stitle').innerHTML = '<span>Намазы •</span>' + FLAGS[c.country] + '<span>' + c.name + '</span>';
+};
+renderCityMenu();
+const _origPulse = typeof pulseTasbih === 'function' ? pulseTasbih : null;
+pulseTasbih = function(){
+  if(_origPulse) _origPulse();
+  const mode = st.tTarget===100?100:33;
+  const cy = mode===100 ? (st.tasbih%400) : (st.tasbih%133);
+  const isEnd = mode===100 ? (cy%100===0 && st.tasbih>0) : ((cy===0||cy===33||cy===66||cy===100) && st.tasbih>0);
+  if(isEnd){
+    const svg = document.querySelector('.med-svg');
+    if(svg){ svg.classList.remove('flash'); void svg.offsetWidth; svg.classList.add('flash'); }
+  }
+};
+RAKATS.asr = 'Ракааты: 4 Фард';
+tick();
+const _tBtnFix = document.getElementById('tasbihBtn');
+if(_tBtnFix){
+  _tBtnFix.onclick = e => {
+    if(e.target.id==='tReset' || e.target.id==='tModeBtn') return;
+    st.tasbih++;
+    localStorage.setItem('nw_tasbih', st.tasbih);
+    updateTasbihUI();
+    const rp = document.getElementById('tRipple');
+    if(rp){ rp.classList.remove('run'); void rp.offsetWidth; rp.classList.add('run'); }
+    const mode = st.tTarget===100 ? 100 : 33;
+    const cy = mode===100 ? (st.tasbih % 400) : (st.tasbih % 133);
+    const isCircleEnd = mode===100 ? (cy % 100 === 0) : (cy===0 || cy===33 || cy===66 || cy===100);
+    if(isCircleEnd){
+      const svg = document.querySelector('.med-svg');
+      if(svg){ svg.classList.remove('burst','flash'); void svg.offsetWidth; svg.classList.add('burst'); }
+    }
+  };
+}
+const PRAYER_TIMES_SUB = {fajr:'Рассветный',sunrise:'Окончание Фаджра',dhuhr:'Полуденный',asr:'Послеполуденный',maghrib:'Вечерний',isha:'Ночной'};
+const _origTickSub = tick;
+tick = function(){
+  _origTickSub();
+  const keys = ['fajr','sunrise','dhuhr','asr','maghrib','isha'];
+  document.querySelectorAll('#plist .prow').forEach((row, i) => {
+    const sub = row.querySelector('.psub');
+    if(sub && keys[i]) sub.textContent = PRAYER_TIMES_SUB[keys[i]];
+  });
+};
+tick();
+renderWeekDots = function(now, todayStr){
+  const days = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  const mondayOffset = (now.getDay() + 6) % 7;
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - mondayOffset);
+  let h = '';
+  for(let i = 0; i < 7; i++){
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const k = dKey(d);
+    const cnt = FARD_KEYS.filter(p => st.log[k] && st.log[k][p]).length;
+    const cls = cnt === 5 ? 'full' : (cnt > 0 ? 'part' : '');
+    const tod = k === todayStr ? 'tod' : '';
+    h += '<div class="wday"><div class="wdot ' + cls + ' ' + tod + '" title="' + k + ': ' + cnt + '/5"></div><span>' + days[i] + '</span></div>';
+  }
+  document.getElementById('weekDots').innerHTML = h;
+};
+for(let i = 1; i < 9999; i++) clearInterval(i);
+tick();
+setInterval(function(){ tick(); }, 1000);
+(function(){
+  const svg = document.querySelector('.med-svg');
+  if(svg) svg.classList.remove('flash','burst');
+  const btn = document.getElementById('tasbihBtn');
+  if(!btn) return;
+  btn.onclick = function(e){
+    if(e.target.id === 'tReset' || e.target.id === 'tModeBtn') return;
+    st.tasbih++;
+    localStorage.setItem('nw_tasbih', st.tasbih);
+    const mode = st.tTarget === 100 ? 100 : 33;
+    let isEnd = false;
+    if(mode === 100){
+      isEnd = (st.tasbih > 0 && st.tasbih % 100 === 0);
+    } else {
+      const cy = st.tasbih % 133;
+      isEnd = (st.tasbih > 0 && (cy === 33 || cy === 66 || cy === 100 || cy === 0));
+    }
+    updateTasbihUI();
+    const med = document.querySelector('.med-svg');
+    const rp = document.getElementById('tRipple');
+    if(rp && rp.animate){
+      rp.getAnimations().forEach(a => a.cancel());
+      rp.animate([
+        { transform: 'scale(1)', opacity: 0.9, strokeWidth: '3px' },
+        { transform: 'scale(2.15)', opacity: 0, strokeWidth: '0.5px' }
+      ], { duration: 520, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    }
+    if(med && med.animate){
+      med.getAnimations().forEach(a => a.cancel());
+      if(isEnd){
+        med.animate([
+          { transform: 'scale(0.95)', filter: 'drop-shadow(0 0 0 rgba(16,185,129,0))' },
+          { transform: 'scale(1.06)', filter: 'drop-shadow(0 0 36px rgba(16,185,129,1)) drop-shadow(0 0 18px rgba(255,224,130,0.95))', offset: 0.35 },
+          { transform: 'scale(1)', filter: 'drop-shadow(0 8px 24px rgba(0,0,0,0.55))' }
+        ], { duration: 1100, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      } else {
+        med.animate([
+          { transform: 'scale(0.94)' },
+          { transform: 'scale(1.015)', offset: 0.55 },
+          { transform: 'scale(1)' }
+        ], { duration: 220, easing: 'ease-out' });
+      }
+    }
+  };
+})();
+const QUOTES = [
+  '«Поистине, намаз предписан верующим в определённое время». (Коран, 4:103)',
+  '«Совершайте намаз, выплачивайте закят и кланяйтесь вместе с кланяющимися». (Коран, 2:43)',
+  '«Поминайте Меня, и Я буду помнить о вас. Благодарите Меня и не будьте неблагодарны Мне». (Коран, 2:152)',
+  '«Обратитесь за помощью к терпению и намазу. Воистину, намаз является тяжким бременем для всех, кроме смиренных». (Коран, 2:45)',
+  '«Разве не поминанием Аллаха утешаются сердца?» (Коран, 13:28)',
+  '«Поистине, за каждой тягостью наступает облегчение». (Коран, 94:6)',
+  '«О те, которые уверовали! Поминайте Аллаха многократно и славьте Его утром и перед закатом». (Коран, 33:41-42)',
+  '«Будьте внимательны к намазам, и особенно к среднему (Аср) намазу, и стойте перед Аллахом смиренно». (Коран, 2:238)',
+  '«Воистине, намаз оберегает от мерзости и предосудительного». (Коран, 29:45)',
+  '«Аллах не возлагает на человека сверх его возможностей». (Коран, 2:286)',
+  '«Если вы будете благодарны, то Я одарю вас ещё большим». (Коран, 14:7)',
+  '«Господь ваш сказал: “Взывайте ко Мне, и Я отвечу вам”». (Коран, 40:60)',
+  '«Ключ к Раю — это намаз, а ключ к намазу — омовение». (Хадис, Ахмад)',
+  '«Ближе всего к своему Господу раб находится во время земного поклона (суджуда), так увеличивайте же в нём мольбы». (Хадис, Муслим)',
+  '«Самые любимые дела пред Аллахом — те, которые совершаются постоянно, даже если они невелики». (Хадис, аль-Бухари и Муслим)',
+  '«Между человеком и неверием — оставление намаза». (Хадис, Муслим)',
+  '«Тот, кто совершает два прохладных намаза (Фаджр и Аср), войдёт в Рай». (Хадис, аль-Бухари и Муслим)',
+  '«Два ракаата утренней сунны (перед Фаджром) лучше этого мира и всего, что в нём». (Хадис, Муслим)',
+  '«Поистине, первое, за что раб Аллаха будет рассчитан в День Воскресения, — это его намаз». (Хадис, ат-Тирмизи)',
+  '«Тот, кто после каждого обязательного намаза скажет по 33 раза Субханаллах, Альхамдулиллях и Аллаху Акбар, тому простятся грехи». (Хадис, Муслим)',
+  '«Того, кто читает Аят аль-Курси после каждого обязательного намаза, от входа в Рай отделяет только смерть». (Хадис, ан-Насаи)',
+  '«Пост в понедельник и четверг — дни, когда деяния возносятся к Аллаху, и я люблю, чтобы мои деяния возносились, когда я пощусь». (Хадис, ат-Тирмизи)',
+  '«Лучшая мольба (дуа) — это мольба в день Арафа». (Хадис, ат-Тирмизи)',
+  '«О Муаз, не оставляй после каждого намаза слова: “О Аллах, помоги мне поминать Тебя, благодарить Тебя и наилучшим образом поклоняться Тебе”». (Хадис, Абу Дауд)'
+];
+const DUAS_LIST = [
+  { t: '1. Трёхкратный истигфар и приветствие мира', tr: 'Астагфируллах (3 раза). Аллахумма Анта-с-Саляму ва минка-с-салям, табаракта йа За-ль-Джаляли ва-ль-Икрам.', ru: 'Прошу прощения у Аллаха (3 раза). О Аллах, Ты — Мир, и от Тебя — мир, благословен Ты, о Обладатель величия и щедрости.' },
+  { t: '2. Свидетельство Единобожия', tr: 'Ля иляха илля-Ллаху вахдаху ля шарика лях, ляху-ль-мульку ва ляху-ль-хамду ва Хува ‘аля кулли шай’ин Кадир.', ru: 'Нет божества, достойного поклонения, кроме одного лишь Аллаха, у Которого нет сотоварища. Ему принадлежит власть, Ему хвала, и Он над всякой вещью мощен.' },
+  { t: '3. Мольба о помощи в поминании (после каждого намаза)', tr: 'Аллахумма а‘инни ‘аля зикрика ва шукрика ва хусни ‘ибадатик.', ru: 'О Аллах, помоги мне поминать Тебя, благодарить Тебя и наилучшим образом поклоняться Тебе.' },
+  { t: '4. Тасбих после намаза (33 + 33 + 33 + 1)', tr: 'Субханаллах (33), Альхамдулиллях (33), Аллаху Акбар (33) и на 100-й раз: Ля иляха илля-Ллаху вахдаху ля шарика лях...', ru: 'Пречист Аллах (33), Хвала Аллаху (33), Аллах Велик (33). Нажимайте на медальон тасбиха справа для удобного счёта.' },
+  { t: '5. Аят аль-Курси и три последние суры Корана', tr: 'Чтение Аят аль-Курси (2:255), а также сур «аль-Ихляс», «аль-Фаляк» и «ан-Нас» (по 1 разу после каждого намаза, и по 3 раза после Фаджра и Магриба).', ru: 'Защита от всего дурного и причина вхождения в Рай по достоверной Сунне.' }
+];
+(function initExtras(){
+  const ctrls = document.querySelector('.ctrls');
+  if(ctrls && !document.getElementById('duaBtn')){
+    const dBtn = document.createElement('button');
+    dBtn.className = 'btn'; dBtn.id = 'duaBtn'; dBtn.type = 'button';
+    dBtn.textContent = '🤲 Дуа после намаза';
+    const vBtn = document.createElement('button');
+    vBtn.className = 'btn'; vBtn.id = 'viewBtn'; vBtn.type = 'button';
+    ctrls.prepend(vBtn);
+    ctrls.prepend(dBtn);
+  }
+  if(!document.getElementById('duaModal')){
+    const m = document.createElement('div');
+    m.className = 'dua-modal'; m.id = 'duaModal';
+    m.innerHTML = '<div class="dua-box"><div class="dua-head"><div class="dua-title">🤲 Азкары и дуа после фард-намаза</div><button class="dua-close" id="duaClose" type="button">✕</button></div><div class="dua-body">' + DUAS_LIST.map(x => '<div class="dua-item"><div class="dua-it-t">' + x.t + '</div><div class="dua-it-tr">' + x.tr + '</div><div class="dua-it-ru">' + x.ru + '</div></div>').join('') + '</div></div>';
+    document.body.appendChild(m);
+  }
+  const modal = document.getElementById('duaModal');
+  document.getElementById('duaBtn').onclick = () => modal.classList.add('open');
+  document.getElementById('duaClose').onclick = () => modal.classList.remove('open');
+  modal.onclick = e => { if(e.target === modal) modal.classList.remove('open'); };
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') modal.classList.remove('open'); });
+  const modes = ['standard', 'night', 'mosque'];
+  const labels = { standard: '👁 Вид: Стандарт', night: '🌑 Вид: Ночной', mosque: '🕌 Вид: Табло' };
+  let curView = localStorage.getItem('nw_view') || 'standard';
+  function applyView(){
+    document.body.classList.remove('view-night', 'view-mosque');
+    if(curView === 'night') document.body.classList.add('view-night');
+    if(curView === 'mosque') document.body.classList.add('view-mosque');
+    document.getElementById('viewBtn').textContent = labels[curView];
+  }
+  applyView();
+  document.getElementById('viewBtn').onclick = () => {
+    curView = modes[(modes.indexOf(curView) + 1) % modes.length];
+    localStorage.setItem('nw_view', curView);
+    applyView();
+  };
+  const dayNum = Math.floor(Date.now() / 86400000);
+  let qIdx = dayNum % QUOTES.length;
+  const foot = document.querySelector('.footer-ayat');
+  if(foot){
+    foot.title = 'Нажмите, чтобы показать следующий аят или хадис';
+    foot.textContent = QUOTES[qIdx];
+    foot.onclick = () => { qIdx = (qIdx + 1) % QUOTES.length; foot.textContent = QUOTES[qIdx]; };
+  }
+})();
+(function(){
+  const btn = document.getElementById('testBtn');
+  if(!btn) return;
+  btn.textContent = '🔄 Обновить';
+  btn.title = 'Принудительно пересчитать время намазов и календарь на текущий момент';
+  btn.onclick = function(){
+    st.alerted = {};
+    renderCityMenu();
+    updateTasbihUI();
+    tick();
+    btn.textContent = '✓ Обновлено';
+    btn.classList.add('on');
+    setTimeout(function(){ btn.textContent = '🔄 Обновить'; btn.classList.remove('on'); }, 1200);
+  };
+})();
+(function(){
+  const mb = document.getElementById('madhabBtn');
+  if(!mb) return;
+  function syncMadhabLabel(){ mb.textContent = '📖 Мазхаб: ' + (st.madhab === 'hanafi' ? 'Ханафи' : 'Шафии'); }
+  syncMadhabLabel();
+  mb.onclick = function(){
+    st.madhab = st.madhab === 'hanafi' ? 'shafii' : 'hanafi';
+    localStorage.setItem('nw_madhab', st.madhab);
+    syncMadhabLabel();
+    tick();
+  };
+})();
+const WUDU_STEPS = [
+  { n: '1. Намерение и «Бисмиллях»', tag: 'Сунна', desc: 'Сердцем вознамериться совершить омовение ради Аллаха и произнести: «Бисмиллях» (С именем Аллаха).' },
+  { n: '2. Мытьё кистей рук (3 раза)', tag: 'Сунна', desc: 'Тщательно вымыть обе кисти до запястий, промывая пространство между пальцами.' },
+  { n: '3. Полоскание рта (3 раза)', tag: 'Сунна / Фард*', desc: 'Набрать воду правой рукой и прополоскать рот (*в мазхабе Ханафи полоскание рта и носа обязательно при полном омовении — гусле).' },
+  { n: '4. Промывание носа (3 раза)', tag: 'Сунна / Фард*', desc: 'Втянуть воду правой рукой в ноздри и высморкаться левой рукой.' },
+  { n: '5. Мытьё лица (3 раза)', tag: 'ФАРД', desc: 'Омыть всё лицо целиком: от линии роста волос на лбу до нижней части подбородка и от мочки одного уха до другого.' },
+  { n: '6. Мытьё рук до локтей (3 раза)', tag: 'ФАРД', desc: 'Вымыть сначала правую, затем левую руку от кончиков пальцев до локтей включительно.' },
+  { n: '7. Протирание головы (Масх) и ушей', tag: 'ФАРД / Сунна', desc: 'Влажными руками протереть голову (в Ханафи — минимум ¼ головы, в Шафии — хотя бы часть волос), затем протереть ушные раковины.' },
+  { n: '8. Мытьё ног до щиколоток (3 раза)', tag: 'ФАРД', desc: 'Тщательно вымыть сначала правую, затем левую ногу до щиколоток включительно, промывая между пальцами.' },
+  { n: '9. Дуа после завершения омовения', tag: 'Сунна', desc: '«Ашхаду алля иляха илля-Ллаху вахдаху ля шарика лях, ва ашхаду анна Мухаммадан ‘абдуху ва Расулюх. Аллахумма-дж‘альни мина-т-таввабина ва-дж‘альни мина-ль-мутатаххирин» (Свидетельствую, что нет божества, кроме одного лишь Аллаха, у Которого нет сотоварища, и свидетельствую, что Мухаммад — Его раб и Посланник. О Аллах, сделай меня из числа кающихся и сделай меня из числа очищающихся).' }
+];
+const WUDU_BREAKERS = {
+  common: [
+    'Естественные выделения из двух путей (моча, кал, газы).',
+    'Глубокий сон, при котором человек теряет контроль над телом (лёжа или прислонившись с полной потерей опоры).',
+    'Потеря сознания, обморок или сильное опьянение.'
+  ],
+  hanafi: [
+    'Вытекание крови, гноя или сукровицы из раны за пределы места выхода (особенность мазхаба Ханафи).',
+    'Обильная рвота (полным ртом).',
+    'Громкий смех (в голос) во время совершения намаза с поясными и земными поклонами (нарушает и намаз, и вуду).' ,
+    'Примечание: обычное прикосновение к коже супруги/супруга само по себе не нарушает вуду в мазхабе Ханафи.'
+  ],
+  shafii: [
+    'Прямое прикосновение кожи мужчины к коже посторонней женщины (не являющейся близкой родственницей-махрам) без преграды (особенность мазхаба Шафии).',
+    'Прикосновение внутренней стороной ладони или пальцев к половым органам без преграды.',
+    'Примечание: кровотечение из раны или рвота сами по себе не нарушают вуду в мазхабе Шафии.'
+  ]
+};
+(function initWudu(){
+  const ctrls = document.querySelector('.ctrls');
+  let hasWudu = localStorage.getItem('nw_wudu') !== 'false';
+  let activeTab = 'steps';
+  if(ctrls && !document.getElementById('wuduBtn')){
+    const wBtn = document.createElement('button');
+    wBtn.className = 'btn wudu-btn'; wBtn.id = 'wuduBtn'; wBtn.type = 'button';
+    const dBtn = document.getElementById('duaBtn');
+    if(dBtn) ctrls.insertBefore(wBtn, dBtn); else ctrls.prepend(wBtn);
+  }
+  if(!document.getElementById('wuduModal')){
+    const m = document.createElement('div');
+    m.className = 'dua-modal'; m.id = 'wuduModal';
+    m.innerHTML = '<div class="dua-box"><div class="dua-head"><div class="dua-title">💧 Омовение (Вуду)</div><button class="dua-close" id="wuduClose" type="button">✕</button></div><div class="wudu-tabs"><div class="wudu-tab-grp"><button class="wtab act" id="wTabSteps" type="button">Порядок вуду</button><button class="wtab" id="wTabBreak" type="button">Что нарушает</button></div><button class="wudu-st-btn" id="wStatusToggle" type="button"></button></div><div class="dua-body" id="wuduBody"></div></div>';
+    document.body.appendChild(m);
+  }
+  function syncWuduStatus(){
+    const wBtn = document.getElementById('wuduBtn');
+    const stBtn = document.getElementById('wStatusToggle');
+    if(wBtn){
+      wBtn.textContent = hasWudu ? '💧 Вуду: Есть' : '💧 Вуду: Обновить';
+      wBtn.classList.toggle('on', hasWudu);
+      wBtn.classList.toggle('need', !hasWudu);
+    }
+    if(stBtn){
+      stBtn.textContent = hasWudu ? '✓ Статус: Омовение есть' : '⚠ Статус: Нужно обновить';
+      stBtn.classList.toggle('need', !hasWudu);
+    }
+  }
+  function renderWuduBody(){
+    const body = document.getElementById('wuduBody');
+    if(!body) return;
+    document.getElementById('wTabSteps').classList.toggle('act', activeTab === 'steps');
+    document.getElementById('wTabBreak').classList.toggle('act', activeTab === 'break');
+    if(activeTab === 'steps'){
+      body.innerHTML = WUDU_STEPS.map(x => {
+        const isFard = x.tag.indexOf('ФАРД') !== -1;
+        return '<div class="dua-item"><div class="dua-it-t">' + x.n + '<span class="wtag ' + (isFard ? 'fard' : '') + '">' + x.tag + '</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">' + x.desc + '</div></div>';
+      }).join('');
+    } else {
+      const mName = st.madhab === 'hanafi' ? 'Ханафи' : 'Шафии';
+      const mList = st.madhab === 'hanafi' ? WUDU_BREAKERS.hanafi : WUDU_BREAKERS.shafii;
+      body.innerHTML = '<div class="wudu-note">📖 Показано с учётом выбранного мазхаба: <b>' + mName + '</b> (переключается кнопкой в верхней панели)</div>' +
+        '<div class="dua-item"><div class="dua-it-t">Основные причины (единогласно)</div>' + WUDU_BREAKERS.common.map(t => '<div class="dua-it-ru" style="color:var(--txt);font-size:13px;margin-top:5px">• ' + t + '</div>').join('') + '</div>' +
+        '<div class="dua-item"><div class="dua-it-t">Особенности по мазхабу ' + mName + '</div>' + mList.map(t => '<div class="dua-it-ru" style="color:var(--gold2);font-size:13px;margin-top:5px">• ' + t + '</div>').join('') + '</div>';
+    }
+  }
+  const wModal = document.getElementById('wuduModal');
+  document.getElementById('wuduBtn').onclick = () => { renderWuduBody(); wModal.classList.add('open'); };
+  document.getElementById('wuduClose').onclick = () => wModal.classList.remove('open');
+  wModal.onclick = e => { if(e.target === wModal) wModal.classList.remove('open'); };
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') wModal.classList.remove('open'); });
+  document.getElementById('wTabSteps').onclick = () => { activeTab = 'steps'; renderWuduBody(); };
+  document.getElementById('wTabBreak').onclick = () => { activeTab = 'break'; renderWuduBody(); };
+  document.getElementById('wStatusToggle').onclick = () => { hasWudu = !hasWudu; localStorage.setItem('nw_wudu', hasWudu); syncWuduStatus(); };
+  syncWuduStatus();
+})();
+(function initSmartAutomation(){
+  const pills = document.querySelector('.info-pills');
+  if(pills && !document.getElementById('wuduWarnPill')){
+    const wp = document.createElement('div');
+    wp.id = 'wuduWarnPill';
+    wp.className = 'pill wudu-warn';
+    wp.style.display = 'none';
+    wp.textContent = '💧 Напоминание: обновите вуду перед намазом';
+    pills.appendChild(wp);
+  }
+  if(!document.getElementById('wuduToast')){
+    const t = document.createElement('div');
+    t.id = 'wuduToast';
+    t.className = 'wudu-toast';
+    t.innerHTML = '<div class="wudu-toast-txt" id="wuduToastTxt">💧 Скоро намаз — не забудьте обновить вуду</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button>';
+    document.body.appendChild(t);
+  }
+  let toastAlerted = {};
+  document.getElementById('wuduToastOk').onclick = () => {
+    localStorage.setItem('nw_wudu', 'true');
+    const stToggle = document.getElementById('wStatusToggle');
+    const wBtn = document.getElementById('wuduBtn');
+    if(wBtn){ wBtn.textContent = '💧 Вуду: Есть'; wBtn.classList.add('on'); wBtn.classList.remove('need'); }
+    if(stToggle){ stToggle.textContent = '✓ Статус: Омовение есть'; stToggle.classList.remove('need'); }
+    document.getElementById('wuduToast').classList.remove('show');
+    const wp = document.getElementById('wuduWarnPill');
+    if(wp) wp.style.display = 'none';
+  };
+  const _prevTick = tick;
+  tick = function(){
+    _prevTick();
+    const c = CITIES.find(x => x.id === st.city) || CITIES[2];
+    const now = getCityNow(c);
+    const p = calcPrayers(now, c, st.madhab);
+    const curH = now.getHours() + now.getMinutes()/60 + now.getSeconds()/3600;
+    const curView = localStorage.getItem('nw_view') || 'standard';
+    if(curView === 'standard'){
+      const isDark = (curH >= p.maghrib || curH < p.fajr);
+      document.body.classList.toggle('view-night', isDark);
+      const vBtn = document.getElementById('viewBtn');
+      if(vBtn) vBtn.textContent = isDark ? '👁 Вид: Авто-ночь' : '👁 Вид: Стандарт';
+    }
+    const needWudu = localStorage.getItem('nw_wudu') === 'false';
+    const fards = [{k:'fajr',n:'Фаджр',t:p.fajr},{k:'dhuhr',n:'Зухр',t:p.dhuhr},{k:'asr',n:'Аср',t:p.asr},{k:'maghrib',n:'Магриб',t:p.maghrib},{k:'isha',n:'Иша',t:p.isha}];
+    let nextFard = fards.find(x => x.t > curH);
+    if(!nextFard){ const tom = new Date(now); tom.setDate(tom.getDate()+1); const pT = calcPrayers(tom, c, st.madhab); nextFard = {k:'fajr',n:'Фаджр',t:pT.fajr+24}; }
+    const minsLeft = Math.round((nextFard.t - curH) * 60);
+    const wp = document.getElementById('wuduWarnPill');
+    const toast = document.getElementById('wuduToast');
+    if(needWudu && minsLeft <= 30 && minsLeft > 0){
+      if(wp){ wp.style.display = 'inline-flex'; wp.textContent = '💧 Через ' + minsLeft + ' мин ' + nextFard.n + ' — обновите вуду'; }
+      const tKey = dKey(now) + '_' + nextFard.k + '_' + (minsLeft <= 10 ? '10' : '30');
+      if(!toastAlerted[tKey] && toast){
+        toastAlerted[tKey] = 1;
+        document.getElementById('wuduToastTxt').textContent = '💧 До намаза ' + nextFard.n + ' осталось ' + minsLeft + ' мин. Пора обновить вуду!';
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 9000);
+      }
+    } else {
+      if(wp) wp.style.display = 'none';
+      if(toast && !needWudu) toast.classList.remove('show');
+    }
+  };
+  tick();
+})();
+(function disableAutoNight(){
+  const _t = tick;
+  tick = function(){
+    _t();
+    const curView = localStorage.getItem('nw_view') || 'standard';
+    if(curView === 'standard'){
+      document.body.classList.remove('view-night');
+      const vBtn = document.getElementById('viewBtn');
+      if(vBtn) vBtn.textContent = '👁 Вид: Стандарт';
+    }
+  };
+  tick();
+})();
+(function organizeTopbar(){
+  const ctrls = document.querySelector('.ctrls');
+  if(!ctrls) return;
+  const madhab = document.getElementById('madhabBtn');
+  const wudu = document.getElementById('wuduBtn');
+  const dua = document.getElementById('duaBtn');
+  const view = document.getElementById('viewBtn');
+  const sound = document.getElementById('soundBtn');
+  const upd = document.getElementById('testBtn');
+  const fs = document.getElementById('fsBtn');
+  if(fs){ fs.textContent = '⛶'; fs.classList.add('icon-only'); fs.title = 'На весь экран'; }
+  function makeSep(){ const s = document.createElement('span'); s.className = 'ctrl-sep'; return s; }
+  ctrls.innerHTML = '';
+  if(madhab) ctrls.appendChild(madhab);
+  ctrls.appendChild(makeSep());
+  if(wudu) ctrls.appendChild(wudu);
+  if(dua) ctrls.appendChild(dua);
+  ctrls.appendChild(makeSep());
+  if(view) ctrls.appendChild(view);
+  if(sound) ctrls.appendChild(sound);
+  if(upd) ctrls.appendChild(upd);
+  if(fs) ctrls.appendChild(fs);
+})();
+(function initWuduGuard(){
+  let warnTimer = null;
+  window.showNoWuduWarning = function(){
+    const toast = document.getElementById('wuduToast');
+    const txt = document.getElementById('wuduToastTxt');
+    if(!toast || !txt) return;
+    txt.textContent = '⚠️ Нельзя отметить намаз без омовения! Сначала обновите статус вуду.';
+    toast.classList.remove('shake');
+    void toast.offsetWidth;
+    toast.classList.add('show', 'shake');
+    clearTimeout(warnTimer);
+    warnTimer = setTimeout(() => { toast.classList.remove('show', 'shake'); }, 5000);
+  };
+  const _origToggle = togglePrayer;
+  togglePrayer = function(key, dateStr, canMark){
+    const curVal = !!(st.log[dateStr] && st.log[dateStr][key]);
+    if(!curVal && localStorage.getItem('nw_wudu') === 'false'){
+      window.showNoWuduWarning();
+      return;
+    }
+    _origToggle(key, dateStr, canMark);
+  };
+  const _origTickGuard = tick;
+  tick = function(){
+    _origTickGuard();
+    const needWudu = localStorage.getItem('nw_wudu') === 'false';
+    if(needWudu){
+      document.querySelectorAll('#plist .prow:not(.done) .chk:not(:disabled)').forEach(btn => {
+        btn.classList.add('no-wudu');
+        btn.title = 'Сначала обновите статус вуду';
+      });
+      const qBtn = document.getElementById('qazaBtn');
+      if(qBtn){
+        qBtn.onclick = function(e){ e.preventDefault(); window.showNoWuduWarning(); };
+      }
+    }
+  };
+  const stToggle = document.getElementById('wStatusToggle');
+  if(stToggle){
+    const _oldStClick = stToggle.onclick;
+    stToggle.onclick = function(e){ if(_oldStClick) _oldStClick(e); tick(); };
+  }
+  const okBtn = document.getElementById('wuduToastOk');
+  if(okBtn){
+    const _oldOkClick = okBtn.onclick;
+    okBtn.onclick = function(e){ if(_oldOkClick) _oldOkClick(e); tick(); };
+  }
+  tick();
+})();
+(function rebuildHeader(){
+  document.title = 'NUR TIME — Время намаза';
+  const brand = document.querySelector('.brand');
+  const ctrls = document.querySelector('.ctrls');
+  const citySel = document.getElementById('citySel');
+  if(brand && !document.getElementById('brandTitle')){
+    const bt = document.createElement('div');
+    bt.id = 'brandTitle';
+    bt.className = 'brand-title';
+    bt.innerHTML = '<span class="brand-main">NUR TIME</span><span class="brand-sub">Время намаза</span>';
+    brand.appendChild(bt);
+  }
+  if(ctrls && citySel){
+    const sep = document.createElement('span');
+    sep.className = 'ctrl-sep';
+    ctrls.appendChild(sep);
+    ctrls.appendChild(citySel);
+  }
+})();
+(function ensureBrandTitle(){
+  document.title = 'NUR TIME — Время намаза';
+  const brand = document.querySelector('.brand');
+  if(!brand) return;
+  let bt = document.getElementById('brandTitle');
+  if(!bt){
+    bt = document.createElement('div');
+    bt.id = 'brandTitle';
+    bt.className = 'brand-title';
+    bt.innerHTML = '<span class="brand-main">NUR TIME</span><span class="brand-sub">Время намаза</span>';
+    brand.appendChild(bt);
+  }
+})();
+(function forceTwoRows(){
+  const topbar = document.querySelector('.topbar');
+  const brand = document.querySelector('.brand');
+  const ctrls = document.querySelector('.ctrls');
+  const citySel = document.getElementById('citySel');
+  if(!topbar || !brand || !ctrls) return;
+  let row1 = document.getElementById('topRow1');
+  if(!row1){
+    row1 = document.createElement('div');
+    row1.id = 'topRow1';
+    row1.className = 'top-row1';
+    topbar.insertBefore(row1, brand);
+    row1.appendChild(brand);
+  }
+  if(citySel){
+    if(citySel.previousElementSibling && citySel.previousElementSibling.classList.contains('ctrl-sep')){
+      citySel.previousElementSibling.remove();
+    }
+    row1.appendChild(citySel);
+  }
+})();
+(function restoreCitySelector(){
+  const row1 = document.getElementById('topRow1');
+  if(!row1) return;
+  let citySel = document.getElementById('citySel');
+  if(!citySel){
+    citySel = document.createElement('div');
+    citySel.className = 'city-sel';
+    citySel.id = 'citySel';
+    citySel.innerHTML = '<button class="city-btn" id="cityBtn" type="button"></button><div class="city-menu" id="cityMenu"></div>';
+  }
+  row1.appendChild(citySel);
+  const btn = document.getElementById('cityBtn');
+  if(btn){
+    btn.onclick = function(e){ e.stopPropagation(); citySel.classList.toggle('open'); };
+  }
+  if(typeof renderCityMenu === 'function') renderCityMenu();
+})();
+(function mountCityHard(){
+  const topbar = document.querySelector('.topbar');
+  const brand = document.querySelector('.brand');
+  if(!topbar || !brand) return;
+  let row1 = document.getElementById('topRow1');
+  if(!row1){
+    row1 = document.createElement('div');
+    row1.id = 'topRow1';
+    row1.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px';
+    topbar.insertBefore(row1, topbar.firstChild);
+    row1.appendChild(brand);
+  }
+  document.querySelectorAll('#citySel').forEach(el => el.remove());
+  const cs = document.createElement('div');
+  cs.className = 'city-sel';
+  cs.id = 'citySel';
+  cs.style.cssText = 'position:relative;display:inline-flex;flex-shrink:0';
+  cs.innerHTML = '<button class="city-btn" id="cityBtn" type="button" style="display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(229,193,88,.35);color:#f3f6f4;font-size:13.5px;font-weight:600;cursor:pointer"></button><div class="city-menu" id="cityMenu" style="right:0;left:auto;z-index:50"></div>';
+  row1.appendChild(cs);
+  const btn = document.getElementById('cityBtn');
+  btn.onclick = function(e){ e.stopPropagation(); cs.classList.toggle('open'); };
+  document.addEventListener('click', function(){ cs.classList.remove('open'); });
+  if(typeof renderCityMenu === 'function') renderCityMenu();
+})();</script><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">💧 Скоро намаз — не забудьте обновить вуду</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">💧 Скоро намаз — не забудьте обновить вуду</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">💧 Скоро намаз — не забудьте обновить вуду</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">💧 Скоро намаз — не забудьте обновить вуду</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">⚠️ Нельзя отметить намаз без омовения! Сначала обновите статус вуду.</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">💧 Скоро намаз — не забудьте обновить вуду</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">💧 Скоро намаз — не забудьте обновить вуду</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">⚠️ Нельзя отметить намаз без омовения! Сначала обновите статус вуду.</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">💧 Скоро намаз — не забудьте обновить вуду</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">💧 Скоро намаз — не забудьте обновить вуду</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><div id="wuduToast" class="wudu-toast"><div class="wudu-toast-txt" id="wuduToastTxt">💧 Скоро намаз — не забудьте обновить вуду</div><button class="wudu-toast-ok" id="wuduToastOk" type="button">✓ Обновил</button></div><script>
+(function fullTopbarRecovery() {
+  try {
+    document.title = 'NUR TIME — Время намаза';
+    const topbar = document.querySelector('.topbar');
+    const brand = document.querySelector('.brand');
+    const ctrls = document.querySelector('.ctrls');
+    if (!topbar || !brand || !ctrls) return;
+
+    // 1. Собираем 1-й ряд: Бренд слева + Города справа
+    let row1 = document.getElementById('topRow1');
+    if (!row1) {
+      row1 = document.createElement('div');
+      row1.id = 'topRow1';
+      topbar.insertBefore(row1, topbar.firstChild);
+    }
+    row1.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px';
+    row1.appendChild(brand);
+
+    if (!document.getElementById('brandTitle')) {
+      const bt = document.createElement('div');
+      bt.id = 'brandTitle';
+      bt.className = 'brand-title';
+      bt.innerHTML = '<span class="brand-main">NUR TIME</span><span class="brand-sub">Время намаза</span>';
+      brand.appendChild(bt);
+    }
+
+    document.querySelectorAll('#citySel').forEach(el => el.remove());
+    const cs = document.createElement('div');
+    cs.className = 'city-sel';
+    cs.id = 'citySel';
+    cs.style.cssText = 'position:relative;display:inline-flex;flex-shrink:0';
+    cs.innerHTML = '<button class="city-btn" id="cityBtn" type="button" style="display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(229,193,88,.35);color:#f3f6f4;font-size:13.5px;font-weight:600;cursor:pointer"></button><div class="city-menu" id="cityMenu" style="right:0;left:auto;z-index:60"></div>';
+    row1.appendChild(cs);
+
+    const cityBtn = document.getElementById('cityBtn');
+    cityBtn.onclick = function(e) { e.stopPropagation(); cs.classList.toggle('open'); };
+    document.addEventListener('click', function() { cs.classList.remove('open'); });
+    if (typeof renderCityMenu === 'function') renderCityMenu();
+
+    // 2. Переподключаем все кнопки 2-го ряда
+    const mb = document.getElementById('madhabBtn');
+    if (mb) {
+      mb.textContent = '📖 Мазхаб: ' + (st.madhab === 'hanafi' ? 'Ханафи' : 'Шафии');
+      mb.onclick = function() {
+        st.madhab = st.madhab === 'hanafi' ? 'shafii' : 'hanafi';
+        localStorage.setItem('nw_madhab', st.madhab);
+        mb.textContent = '📖 Мазхаб: ' + (st.madhab === 'hanafi' ? 'Ханафи' : 'Шафии');
+        if (typeof tick === 'function') tick();
+      };
+    }
+
+    const wBtn = document.getElementById('wuduBtn');
+    const wModal = document.getElementById('wuduModal');
+    if (wBtn && wModal) {
+      wBtn.onclick = function() {
+        const tabSteps = document.getElementById('wTabSteps');
+        if (tabSteps) tabSteps.click();
+        wModal.classList.add('open');
+      };
+    }
+
+    const dBtn = document.getElementById('duaBtn');
+    const dModal = document.getElementById('duaModal');
+    if (dBtn && dModal) {
+      dBtn.onclick = function() { dModal.classList.add('open'); };
+    }
+
+    const vBtn = document.getElementById('viewBtn');
+    if (vBtn) {
+      const modes = ['standard', 'night', 'mosque'];
+      const labels = { standard: '👁 Вид: Стандарт', night: '🌑 Вид: Ночной', mosque: '🕌 Вид: Табло' };
+      vBtn.onclick = function() {
+        let cur = localStorage.getItem('nw_view') || 'standard';
+        cur = modes[(modes.indexOf(cur) + 1) % modes.length];
+        localStorage.setItem('nw_view', cur);
+        document.body.classList.remove('view-night', 'view-mosque');
+        if (cur === 'night') document.body.classList.add('view-night');
+        if (cur === 'mosque') document.body.classList.add('view-mosque');
+        vBtn.textContent = labels[cur];
+      };
+    }
+
+    const sBtn = document.getElementById('soundBtn');
+    if (sBtn) {
+      sBtn.onclick = function() {
+        st.sound = !st.sound;
+        localStorage.setItem('nw_sound', st.sound);
+        sBtn.textContent = st.sound ? '🔔 Звук вкл' : '🔕 Звук выкл';
+        sBtn.classList.toggle('on', st.sound);
+      };
+    }
+
+    const uBtn = document.getElementById('testBtn');
+    if (uBtn) {
+      uBtn.textContent = '🔄 Обновить';
+      uBtn.onclick = function() {
+        st.alerted = {};
+        if (typeof renderCityMenu === 'function') renderCityMenu();
+        if (typeof updateTasbihUI === 'function') updateTasbihUI();
+        if (typeof tick === 'function') tick();
+        uBtn.textContent = '✓ Обновлено';
+        uBtn.classList.add('on');
+        setTimeout(function() { uBtn.textContent = '🔄 Обновить'; uBtn.classList.remove('on'); }, 1200);
+      };
+    }
+
+    const fBtn = document.getElementById('fsBtn');
+    if (fBtn) {
+      fBtn.textContent = '⛶';
+      fBtn.onclick = function() {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function(){});
+        else document.exitFullscreen().catch(function(){});
+      };
+    }
+
+    if (typeof tick === 'function') tick();
+  } catch (err) {
+    console.error('Recovery error:', err);
+  }
+})();
+</script><script>const QUOTES_CLEAN = [
+  '«Поистине, намаз предписан верующим в определённое время». (Коран, 4:103)',
+  '«Совершайте намаз, выплачивайте закят и кланяйтесь вместе с кланяющимися». (Коран, 2:43)',
+  '«Поминайте Меня, и Я буду помнить о вас. Благодарите Меня и не будьте неблагодарны Мне». (Коран, 2:152)',
+  '«Обратитесь за помощью к терпению и намазу. Воистину, намаз является тяжким бременем для всех, кроме смиренных». (Коран, 2:45)',
+  '«Разве не поминанием Аллаха утешаются сердца?» (Коран, 13:28)',
+  '«Поистине, за каждой тягостью наступает облегчение». (Коран, 94:6)',
+  '«Будьте внимательны к намазам, и особенно к среднему (Аср) намазу, и стойте перед Аллахом смиренно». (Коран, 2:238)',
+  '«Воистине, намаз оберегает от мерзости и предосудительного». (Коран, 29:45)',
+  '«Ключ к Раю — это намаз, а ключ к намазу — омовение». (Хадис, Ахмад)',
+  '«Ближе всего к своему Господу раб находится во время земного поклона (суджуда), так увеличивайте же в нём мольбы». (Хадис, Муслим)',
+  '«Самые любимые дела пред Аллахом — те, которые совершаются постоянно, даже если они невелики». (Хадис, аль-Бухари и Муслим)',
+  '«Тот, кто совершает два прохладных намаза (Фаджр и Аср), войдёт в Рай». (Хадис, аль-Бухари и Муслим)',
+  '«Два ракаата утренней сунны (перед Фаджром) лучше этого мира и всего, что в нём». (Хадис, Муслим)',
+  '«Поистине, первое, за что раб Аллаха будет рассчитан в День Воскресения, — это его намаз». (Хадис, ат-Тирмизи)',
+  '«Того, кто читает Аят аль-Курси после каждого обязательного намаза, от входа в Рай отделяет только смерть». (Хадис, ан-Насаи)'
+];
+const DUAS_CLEAN = [
+  { t: '1. Трёхкратный истигфар и приветствие мира', tr: 'Астагфируллах (3 раза). Аллахумма Анта-с-Саляму ва минка-с-салям, табаракта йа За-ль-Джаляли ва-ль-Икрам.', ru: 'Прошу прощения у Аллаха (3 раза). О Аллах, Ты — Мир, и от Тебя — мир, благословен Ты, о Обладатель величия и щедрости.' },
+  { t: '2. Свидетельство Единобожия', tr: 'Ля иляха илля-Ллаху вахдаху ля шарика лях, ляху-ль-мульку ва ляху-ль-хамду ва Хува ‘аля кулли шай’ин Кадир.', ru: 'Нет божества, достойного поклонения, кроме одного лишь Аллаха, у Которого нет сотоварища. Ему принадлежит власть, Ему хвала, и Он над всякой вещью мощен.' },
+  { t: '3. Мольба о помощи в поминании', tr: 'Аллахумма а‘инни ‘аля зикрика ва шукрика ва хусни ‘ибадатик.', ru: 'О Аллах, помоги мне поминать Тебя, благодарить Тебя и наилучшим образом поклоняться Тебе.' },
+  { t: '4. Тасбих после намаза (33 + 33 + 33 + 1)', tr: 'Субханаллах (33), Альхамдулиллях (33), Аллаху Акбар (33) и на 100-й раз: Ля иляха илля-Ллаху вахдаху ля шарика лях...', ru: 'Пречист Аллах (33), Хвала Аллаху (33), Аллах Велик (33).' },
+  { t: '5. Аят аль-Курси и три последние суры Корана', tr: 'Чтение Аят аль-Курси (2:255), а также сур «аль-Ихляс», «аль-Фаляк» и «ан-Нас» (по 1 разу после каждого намаза, и по 3 раза после Фаджра и Магриба).', ru: 'Защита от всего дурного и причина вхождения в Рай по достоверной Сунне.' }
+];
+const WUDU_STEPS_CLEAN = [
+  { n: '1. Намерение и «Бисмиллях»', tag: 'Сунна', desc: 'Сердцем вознамериться совершить омовение ради Аллаха и произнести: «Бисмиллях» (С именем Аллаха).' },
+  { n: '2. Мытьё кистей рук (3 раза)', tag: 'Сунна', desc: 'Тщательно вымыть обе кисти до запястий, промывая пространство между пальцами.' },
+  { n: '3. Полоскание рта (3 раза)', tag: 'Сунна / Фард*', desc: 'Набрать воду правой рукой и прополоскать рот (*в мазхабе Ханафи полоскание рта и носа обязательно при полном омовении — гусле).' },
+  { n: '4. Промывание носа (3 раза)', tag: 'Сунна / Фард*', desc: 'Втянуть воду правой рукой в ноздри и высморкаться левой рукой.' },
+  { n: '5. Мытьё лица (3 раза)', tag: 'ФАРД', desc: 'Омыть всё лицо целиком: от линии роста волос на лбу до нижней части подбородка и от мочки одного уха до другого.' },
+  { n: '6. Мытьё рук до локтей (3 раза)', tag: 'ФАРД', desc: 'Вымыть сначала правую, затем левую руку от кончиков пальцев до локтей включительно.' },
+  { n: '7. Протирание головы (Масх) и ушей', tag: 'ФАРД / Сунна', desc: 'Влажными руками протереть голову (в Ханафи — минимум ¼ головы, в Шафии — хотя бы часть волос), затем протереть ушные раковины.' },
+  { n: '8. Мытьё ног до щиколоток (3 раза)', tag: 'ФАРД', desc: 'Тщательно вымыть сначала правую, затем левую ногу до щиколоток включительно, промывая между пальцами.' },
+  { n: '9. Дуа после завершения омовения', tag: 'Сунна', desc: '«Ашхаду алля иляха илля-Ллаху вахдаху ля шарика лях, ва ашхаду анна Мухаммадан ‘абдуху ва Расулюх. Аллахумма-дж‘альни мина-т-таввабина ва-дж‘альни мина-ль-мутатаххирин» (Свидетельствую, что нет божества, кроме одного лишь Аллаха, у Которого нет сотоварища, и свидетельствую, что Мухаммад — Его раб и Посланник. О Аллах, сделай меня из числа кающихся и сделай меня из числа очищающихся).' }
+];
+const WUDU_BREAKERS_CLEAN = {
+  common: ['Естественные выделения из двух путей (моча, кал, газы).','Глубокий сон, при котором человек теряет контроль над телом (лёжа или прислонившись с полной потерей опоры).','Потеря сознания, обморок или сильное опьянение.'],
+  hanafi: ['Вытекание крови, гноя или сукровицы из раны за пределы места выхода (особенность мазхаба Ханафи).','Обильная рвота (полным ртом).','Громкий смех (в голос) во время совершения намаза с поясными и земными поклонами (нарушает и намаз, и вуду).','Примечание: обычное прикосновение к коже супруги/супруга само по себе не нарушает вуду в мазхабе Ханафи.'],
+  shafii: ['Прямое прикосновение кожи мужчины к коже посторонней женщины (не являющейся близкой родственницей-махрам) без преграды (особенность мазхаба Шафии).','Прикосновение внутренней стороной ладони или пальцев к половым органам без преграды.','Примечание: кровотечение из раны или рвота сами по себе не нарушают вуду в мазхабе Шафии.']
+};
+(function masterRestore(){
+  document.querySelectorAll('#duaModal,#wuduModal').forEach(e=>e.remove());
+  const dm=document.createElement('div');dm.className='dua-modal';dm.id='duaModal';
+  dm.innerHTML='<div class="dua-box"><div class="dua-head"><div class="dua-title">🤲 Азкары и дуа после фард-намаза</div><button class="dua-close" id="duaClose" type="button">✕</button></div><div class="dua-body">'+DUAS_CLEAN.map(x=>'<div class="dua-item"><div class="dua-it-t">'+x.t+'</div><div class="dua-it-tr">'+x.tr+'</div><div class="dua-it-ru">'+x.ru+'</div></div>').join('')+'</div></div>';
+  document.body.appendChild(dm);
+  const db=document.getElementById('duaBtn');if(db)db.onclick=()=>dm.classList.add('open');
+  document.getElementById('duaClose').onclick=()=>dm.classList.remove('open');
+  dm.onclick=e=>{if(e.target===dm)dm.classList.remove('open');};
+  const wm=document.createElement('div');wm.className='dua-modal';wm.id='wuduModal';
+  wm.innerHTML='<div class="dua-box"><div class="dua-head"><div class="dua-title">💧 Омовение (Вуду)</div><button class="dua-close" id="wuduClose" type="button">✕</button></div><div class="wudu-tabs"><div class="wudu-tab-grp"><button class="wtab act" id="wTabSteps" type="button">Порядок вуду</button><button class="wtab" id="wTabBreak" type="button">Что нарушает</button></div><button class="wudu-st-btn" id="wStatusToggle" type="button"></button></div><div class="dua-body" id="wuduBody"></div></div>';
+  document.body.appendChild(wm);
+  let hasWudu=localStorage.getItem('nw_wudu')!=='false',wTab='steps';
+  function syncW(){
+    const wb=document.getElementById('wuduBtn'),sb=document.getElementById('wStatusToggle');
+    if(wb){wb.textContent=hasWudu?'💧 Вуду: Есть':'💧 Вуду: Обновить';wb.classList.toggle('on',hasWudu);wb.classList.toggle('need',!hasWudu);}
+    if(sb){sb.textContent=hasWudu?'✓ Статус: Омовение есть':'⚠ Статус: Нужно обновить';sb.classList.toggle('need',!hasWudu);}
+    if(typeof tick==='function')tick();
+  }
+  function renderW(){
+    const b=document.getElementById('wuduBody');if(!b)return;
+    document.getElementById('wTabSteps').classList.toggle('act',wTab==='steps');
+    document.getElementById('wTabBreak').classList.toggle('act',wTab==='break');
+    if(wTab==='steps'){b.innerHTML=WUDU_STEPS_CLEAN.map(x=>'<div class="dua-item"><div class="dua-it-t">'+x.n+'<span class="wtag '+(x.tag.indexOf('ФАРД')!==-1?'fard':'')+'">'+x.tag+'</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">'+x.desc+'</div></div>').join('');}
+    else{const mn=(typeof st!=='undefined'&&st.madhab==='shafii')?'Шафии':'Ханафи',ml=mn==='Шафии'?WUDU_BREAKERS_CLEAN.shafii:WUDU_BREAKERS_CLEAN.hanafi;b.innerHTML='<div class="wudu-note">📖 Мазхаб: <b>'+mn+'</b></div><div class="dua-item"><div class="dua-it-t">Основные причины</div>'+WUDU_BREAKERS_CLEAN.common.map(t=>'<div class="dua-it-ru" style="color:var(--txt);font-size:13px;margin-top:5px">• '+t+'</div>').join('')+'</div><div class="dua-item"><div class="dua-it-t">Особенности ('+mn+')</div>'+ml.map(t=>'<div class="dua-it-ru" style="color:var(--gold2);font-size:13px;margin-top:5px">• '+t+'</div>').join('')+'</div>';}
+  }
+  const wb=document.getElementById('wuduBtn');if(wb)wb.onclick=()=>{renderW();wm.classList.add('open');};
+  document.getElementById('wuduClose').onclick=()=>wm.classList.remove('open');
+  wm.onclick=e=>{if(e.target===wm)wm.classList.remove('open');};
+  document.getElementById('wTabSteps').onclick=()=>{wTab='steps';renderW();};
+  document.getElementById('wTabBreak').onclick=()=>{wTab='break';renderW();};
+  document.getElementById('wStatusToggle').onclick=()=>{hasWudu=!hasWudu;localStorage.setItem('nw_wudu',hasWudu);syncW();};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){dm.classList.remove('open');wm.classList.remove('open');}});
+  syncW();
+  const foot=document.querySelector('.footer-ayat');
+  if(foot){let qi=Math.floor(Date.now()/86400000)%QUOTES_CLEAN.length;foot.style.cursor='pointer';foot.textContent=QUOTES_CLEAN[qi];foot.onclick=()=>{qi=(qi+1)%QUOTES_CLEAN.length;foot.textContent=QUOTES_CLEAN[qi];};}
+  window.renderWeekDots=function(now,ts){const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],mo=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-mo);let h='';for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=dKey(d),cnt=FARD_KEYS.filter(p=>st.log[k]&&st.log[k][p]).length,cls=cnt===5?'full':(cnt>0?'part':''),tod=k===ts?'tod':'';h+='<div class="wday"><div class="wdot '+cls+' '+tod+'"></div><span>'+days[i]+'</span></div>';}const wd=document.getElementById('weekDots');if(wd)wd.innerHTML=h;};
+  for(let i=1;i<9999;i++)clearInterval(i);
+  if(typeof tick==='function'){tick();setInterval(tick,1000);}
+})();</script><div class="dua-modal" id="duaModal"><div class="dua-box"><div class="dua-head"><div class="dua-title">🤲 Азкары и дуа после фард-намаза</div><button class="dua-close" id="duaClose" type="button">✕</button></div><div class="dua-body"><div class="dua-item"><div class="dua-it-t">1. Трёхкратный истигфар и приветствие мира</div><div class="dua-it-tr">Астагфируллах (3 раза). Аллахумма Анта-с-Саляму ва минка-с-салям, табаракта йа За-ль-Джаляли ва-ль-Икрам.</div><div class="dua-it-ru">Прошу прощения у Аллаха (3 раза). О Аллах, Ты — Мир, и от Тебя — мир, благословен Ты, о Обладатель величия и щедрости.</div></div><div class="dua-item"><div class="dua-it-t">2. Свидетельство Единобожия</div><div class="dua-it-tr">Ля иляха илля-Ллаху вахдаху ля шарика лях, ляху-ль-мульку ва ляху-ль-хамду ва Хува ‘аля кулли шай’ин Кадир.</div><div class="dua-it-ru">Нет божества, достойного поклонения, кроме одного лишь Аллаха, у Которого нет сотоварища. Ему принадлежит власть, Ему хвала, и Он над всякой вещью мощен.</div></div><div class="dua-item"><div class="dua-it-t">3. Мольба о помощи в поминании</div><div class="dua-it-tr">Аллахумма а‘инни ‘аля зикрика ва шукрика ва хусни ‘ибадатик.</div><div class="dua-it-ru">О Аллах, помоги мне поминать Тебя, благодарить Тебя и наилучшим образом поклоняться Тебе.</div></div><div class="dua-item"><div class="dua-it-t">4. Тасбих после намаза (33 + 33 + 33 + 1)</div><div class="dua-it-tr">Субханаллах (33), Альхамдулиллях (33), Аллаху Акбар (33) и на 100-й раз: Ля иляха илля-Ллаху вахдаху ля шарика лях...</div><div class="dua-it-ru">Пречист Аллах (33), Хвала Аллаху (33), Аллах Велик (33).</div></div><div class="dua-item"><div class="dua-it-t">5. Аят аль-Курси и три последние суры Корана</div><div class="dua-it-tr">Чтение Аят аль-Курси (2:255), а также сур «аль-Ихляс», «аль-Фаляк» и «ан-Нас» (по 1 разу после каждого намаза, и по 3 раза после Фаджра и Магриба).</div><div class="dua-it-ru">Защита от всего дурного и причина вхождения в Рай по достоверной Сунне.</div></div></div></div></div><div class="dua-modal" id="wuduModal"><div class="dua-box"><div class="dua-head"><div class="dua-title">💧 Омовение (Вуду)</div><button class="dua-close" id="wuduClose" type="button">✕</button></div><div class="wudu-tabs"><div class="wudu-tab-grp"><button class="wtab act" id="wTabSteps" type="button">Порядок вуду</button><button class="wtab" id="wTabBreak" type="button">Что нарушает</button></div><button class="wudu-st-btn" id="wStatusToggle" type="button">✓ Статус: Омовение есть</button></div><div class="dua-body" id="wuduBody"></div></div></div><div class="dua-modal" id="duaModal"><div class="dua-box"><div class="dua-head"><div class="dua-title">🤲 Азкары и дуа после фард-намаза</div><button class="dua-close" id="duaClose" type="button">✕</button></div><div class="dua-body"><div class="dua-item"><div class="dua-it-t">1. Трёхкратный истигфар и приветствие мира</div><div class="dua-it-tr">Астагфируллах (3 раза). Аллахумма Анта-с-Саляму ва минка-с-салям, табаракта йа За-ль-Джаляли ва-ль-Икрам.</div><div class="dua-it-ru">Прошу прощения у Аллаха (3 раза). О Аллах, Ты — Мир, и от Тебя — мир, благословен Ты, о Обладатель величия и щедрости.</div></div><div class="dua-item"><div class="dua-it-t">2. Свидетельство Единобожия</div><div class="dua-it-tr">Ля иляха илля-Ллаху вахдаху ля шарика лях, ляху-ль-мульку ва ляху-ль-хамду ва Хува ‘аля кулли шай’ин Кадир.</div><div class="dua-it-ru">Нет божества, достойного поклонения, кроме одного лишь Аллаха, у Которого нет сотоварища. Ему принадлежит власть, Ему хвала, и Он над всякой вещью мощен.</div></div><div class="dua-item"><div class="dua-it-t">3. Мольба о помощи в поминании</div><div class="dua-it-tr">Аллахумма а‘инни ‘аля зикрика ва шукрика ва хусни ‘ибадатик.</div><div class="dua-it-ru">О Аллах, помоги мне поминать Тебя, благодарить Тебя и наилучшим образом поклоняться Тебе.</div></div><div class="dua-item"><div class="dua-it-t">4. Тасбих после намаза (33 + 33 + 33 + 1)</div><div class="dua-it-tr">Субханаллах (33), Альхамдулиллях (33), Аллаху Акбар (33) и на 100-й раз: Ля иляха илля-Ллаху вахдаху ля шарика лях...</div><div class="dua-it-ru">Пречист Аллах (33), Хвала Аллаху (33), Аллах Велик (33).</div></div><div class="dua-item"><div class="dua-it-t">5. Аят аль-Курси и три последние суры Корана</div><div class="dua-it-tr">Чтение Аят аль-Курси (2:255), а также сур «аль-Ихляс», «аль-Фаляк» и «ан-Нас» (по 1 разу после каждого намаза, и по 3 раза после Фаджра и Магриба).</div><div class="dua-it-ru">Защита от всего дурного и причина вхождения в Рай по достоверной Сунне.</div></div></div></div></div><div class="dua-modal" id="wuduModal"><div class="dua-box"><div class="dua-head"><div class="dua-title">💧 Омовение (Вуду)</div><button class="dua-close" id="wuduClose" type="button">✕</button></div><div class="wudu-tabs"><div class="wudu-tab-grp"><button class="wtab act" id="wTabSteps" type="button">Порядок вуду</button><button class="wtab" id="wTabBreak" type="button">Что нарушает</button></div><button class="wudu-st-btn" id="wStatusToggle" type="button">✓ Статус: Омовение есть</button></div><div class="dua-body" id="wuduBody"></div></div></div><div class="dua-modal" id="duaModal"><div class="dua-box"><div class="dua-head"><div class="dua-title">🤲 Азкары и дуа после фард-намаза</div><button class="dua-close" id="duaClose" type="button">✕</button></div><div class="dua-body"><div class="dua-item"><div class="dua-it-t">1. Трёхкратный истигфар и приветствие мира</div><div class="dua-it-tr">Астагфируллах (3 раза). Аллахумма Анта-с-Саляму ва минка-с-салям, табаракта йа За-ль-Джаляли ва-ль-Икрам.</div><div class="dua-it-ru">Прошу прощения у Аллаха (3 раза). О Аллах, Ты — Мир, и от Тебя — мир, благословен Ты, о Обладатель величия и щедрости.</div></div><div class="dua-item"><div class="dua-it-t">2. Свидетельство Единобожия</div><div class="dua-it-tr">Ля иляха илля-Ллаху вахдаху ля шарика лях, ляху-ль-мульку ва ляху-ль-хамду ва Хува ‘аля кулли шай’ин Кадир.</div><div class="dua-it-ru">Нет божества, достойного поклонения, кроме одного лишь Аллаха, у Которого нет сотоварища. Ему принадлежит власть, Ему хвала, и Он над всякой вещью мощен.</div></div><div class="dua-item"><div class="dua-it-t">3. Мольба о помощи в поминании</div><div class="dua-it-tr">Аллахумма а‘инни ‘аля зикрика ва шукрика ва хусни ‘ибадатик.</div><div class="dua-it-ru">О Аллах, помоги мне поминать Тебя, благодарить Тебя и наилучшим образом поклоняться Тебе.</div></div><div class="dua-item"><div class="dua-it-t">4. Тасбих после намаза (33 + 33 + 33 + 1)</div><div class="dua-it-tr">Субханаллах (33), Альхамдулиллях (33), Аллаху Акбар (33) и на 100-й раз: Ля иляха илля-Ллаху вахдаху ля шарика лях...</div><div class="dua-it-ru">Пречист Аллах (33), Хвала Аллаху (33), Аллах Велик (33).</div></div><div class="dua-item"><div class="dua-it-t">5. Аят аль-Курси и три последние суры Корана</div><div class="dua-it-tr">Чтение Аят аль-Курси (2:255), а также сур «аль-Ихляс», «аль-Фаляк» и «ан-Нас» (по 1 разу после каждого намаза, и по 3 раза после Фаджра и Магриба).</div><div class="dua-it-ru">Защита от всего дурного и причина вхождения в Рай по достоверной Сунне.</div></div></div></div></div><div class="dua-modal" id="wuduModal"><div class="dua-box"><div class="dua-head"><div class="dua-title">💧 Омовение (Вуду)</div><button class="dua-close" id="wuduClose" type="button">✕</button></div><div class="wudu-tabs"><div class="wudu-tab-grp"><button class="wtab act" id="wTabSteps" type="button">Порядок вуду</button><button class="wtab" id="wTabBreak" type="button">Что нарушает</button></div><button class="wudu-st-btn" id="wStatusToggle" type="button">✓ Статус: Омовение есть</button></div><div class="dua-body" id="wuduBody"></div></div></div><div class="dua-modal" id="duaModal"><div class="dua-box"><div class="dua-head"><div class="dua-title">🤲 Азкары и дуа после фард-намаза</div><button class="dua-close" id="duaClose" type="button">✕</button></div><div class="dua-body"><div class="dua-item"><div class="dua-it-t">1. Трёхкратный истигфар и приветствие мира</div><div class="dua-it-tr">Астагфируллах (3 раза). Аллахумма Анта-с-Саляму ва минка-с-салям, табаракта йа За-ль-Джаляли ва-ль-Икрам.</div><div class="dua-it-ru">Прошу прощения у Аллаха (3 раза). О Аллах, Ты — Мир, и от Тебя — мир, благословен Ты, о Обладатель величия и щедрости.</div></div><div class="dua-item"><div class="dua-it-t">2. Свидетельство Единобожия</div><div class="dua-it-tr">Ля иляха илля-Ллаху вахдаху ля шарика лях, ляху-ль-мульку ва ляху-ль-хамду ва Хува ‘аля кулли шай’ин Кадир.</div><div class="dua-it-ru">Нет божества, достойного поклонения, кроме одного лишь Аллаха, у Которого нет сотоварища. Ему принадлежит власть, Ему хвала, и Он над всякой вещью мощен.</div></div><div class="dua-item"><div class="dua-it-t">3. Мольба о помощи в поминании</div><div class="dua-it-tr">Аллахумма а‘инни ‘аля зикрика ва шукрика ва хусни ‘ибадатик.</div><div class="dua-it-ru">О Аллах, помоги мне поминать Тебя, благодарить Тебя и наилучшим образом поклоняться Тебе.</div></div><div class="dua-item"><div class="dua-it-t">4. Тасбих после намаза (33 + 33 + 33 + 1)</div><div class="dua-it-tr">Субханаллах (33), Альхамдулиллях (33), Аллаху Акбар (33) и на 100-й раз: Ля иляха илля-Ллаху вахдаху ля шарика лях...</div><div class="dua-it-ru">Пречист Аллах (33), Хвала Аллаху (33), Аллах Велик (33).</div></div><div class="dua-item"><div class="dua-it-t">5. Аят аль-Курси и три последние суры Корана</div><div class="dua-it-tr">Чтение Аят аль-Курси (2:255), а также сур «аль-Ихляс», «аль-Фаляк» и «ан-Нас» (по 1 разу после каждого намаза, и по 3 раза после Фаджра и Магриба).</div><div class="dua-it-ru">Защита от всего дурного и причина вхождения в Рай по достоверной Сунне.</div></div></div></div></div><div class="dua-modal" id="wuduModal"><div class="dua-box"><div class="dua-head"><div class="dua-title">💧 Омовение (Вуду)</div><button class="dua-close" id="wuduClose" type="button">✕</button></div><div class="wudu-tabs"><div class="wudu-tab-grp"><button class="wtab act" id="wTabSteps" type="button">Порядок вуду</button><button class="wtab" id="wTabBreak" type="button">Что нарушает</button></div><button class="wudu-st-btn" id="wStatusToggle" type="button">✓ Статус: Омовение есть</button></div><div class="dua-body" id="wuduBody"></div></div></div><div class="dua-modal" id="duaModal"><div class="dua-box"><div class="dua-head"><div class="dua-title">🤲 Азкары и дуа после фард-намаза</div><button class="dua-close" id="duaClose" type="button">✕</button></div><div class="dua-body"><div class="dua-item"><div class="dua-it-t">1. Трёхкратный истигфар и приветствие мира</div><div class="dua-it-tr">Астагфируллах (3 раза). Аллахумма Анта-с-Саляму ва минка-с-салям, табаракта йа За-ль-Джаляли ва-ль-Икрам.</div><div class="dua-it-ru">Прошу прощения у Аллаха (3 раза). О Аллах, Ты — Мир, и от Тебя — мир, благословен Ты, о Обладатель величия и щедрости.</div></div><div class="dua-item"><div class="dua-it-t">2. Свидетельство Единобожия</div><div class="dua-it-tr">Ля иляха илля-Ллаху вахдаху ля шарика лях, ляху-ль-мульку ва ляху-ль-хамду ва Хува ‘аля кулли шай’ин Кадир.</div><div class="dua-it-ru">Нет божества, достойного поклонения, кроме одного лишь Аллаха, у Которого нет сотоварища. Ему принадлежит власть, Ему хвала, и Он над всякой вещью мощен.</div></div><div class="dua-item"><div class="dua-it-t">3. Мольба о помощи в поминании</div><div class="dua-it-tr">Аллахумма а‘инни ‘аля зикрика ва шукрика ва хусни ‘ибадатик.</div><div class="dua-it-ru">О Аллах, помоги мне поминать Тебя, благодарить Тебя и наилучшим образом поклоняться Тебе.</div></div><div class="dua-item"><div class="dua-it-t">4. Тасбих после намаза (33 + 33 + 33 + 1)</div><div class="dua-it-tr">Субханаллах (33), Альхамдулиллях (33), Аллаху Акбар (33) и на 100-й раз: Ля иляха илля-Ллаху вахдаху ля шарика лях...</div><div class="dua-it-ru">Пречист Аллах (33), Хвала Аллаху (33), Аллах Велик (33).</div></div><div class="dua-item"><div class="dua-it-t">5. Аят аль-Курси и три последние суры Корана</div><div class="dua-it-tr">Чтение Аят аль-Курси (2:255), а также сур «аль-Ихляс», «аль-Фаляк» и «ан-Нас» (по 1 разу после каждого намаза, и по 3 раза после Фаджра и Магриба).</div><div class="dua-it-ru">Защита от всего дурного и причина вхождения в Рай по достоверной Сунне.</div></div></div></div></div><div class="dua-modal" id="wuduModal"><div class="dua-box"><div class="dua-head"><div class="dua-title">💧 Омовение (Вуду)</div><button class="dua-close" id="wuduClose" type="button">✕</button></div><div class="wudu-tabs"><div class="wudu-tab-grp"><button class="wtab act" id="wTabSteps" type="button">Порядок вуду</button><button class="wtab" id="wTabBreak" type="button">Что нарушает</button></div><button class="wudu-st-btn" id="wStatusToggle" type="button">✓ Статус: Омовение есть</button></div><div class="dua-body" id="wuduBody"><div class="dua-item"><div class="dua-it-t">1. Намерение и «Бисмиллях»<span class="wtag ">Сунна</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">Сердцем вознамериться совершить омовение ради Аллаха и произнести: «Бисмиллях» (С именем Аллаха).</div></div><div class="dua-item"><div class="dua-it-t">2. Мытьё кистей рук (3 раза)<span class="wtag ">Сунна</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">Тщательно вымыть обе кисти до запястий, промывая пространство между пальцами.</div></div><div class="dua-item"><div class="dua-it-t">3. Полоскание рта (3 раза)<span class="wtag ">Сунна / Фард*</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">Набрать воду правой рукой и прополоскать рот (*в мазхабе Ханафи полоскание рта и носа обязательно при полном омовении — гусле).</div></div><div class="dua-item"><div class="dua-it-t">4. Промывание носа (3 раза)<span class="wtag ">Сунна / Фард*</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">Втянуть воду правой рукой в ноздри и высморкаться левой рукой.</div></div><div class="dua-item"><div class="dua-it-t">5. Мытьё лица (3 раза)<span class="wtag fard">ФАРД</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">Омыть всё лицо целиком: от линии роста волос на лбу до нижней части подбородка и от мочки одного уха до другого.</div></div><div class="dua-item"><div class="dua-it-t">6. Мытьё рук до локтей (3 раза)<span class="wtag fard">ФАРД</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">Вымыть сначала правую, затем левую руку от кончиков пальцев до локтей включительно.</div></div><div class="dua-item"><div class="dua-it-t">7. Протирание головы (Масх) и ушей<span class="wtag fard">ФАРД / Сунна</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">Влажными руками протереть голову (в Ханафи — минимум ¼ головы, в Шафии — хотя бы часть волос), затем протереть ушные раковины.</div></div><div class="dua-item"><div class="dua-it-t">8. Мытьё ног до щиколоток (3 раза)<span class="wtag fard">ФАРД</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">Тщательно вымыть сначала правую, затем левую ногу до щиколоток включительно, промывая между пальцами.</div></div><div class="dua-item"><div class="dua-it-t">9. Дуа после завершения омовения<span class="wtag ">Сунна</span></div><div class="dua-it-ru" style="color:var(--txt);font-size:13px">«Ашхаду алля иляха илля-Ллаху вахдаху ля шарика лях, ва ашхаду анна Мухаммадан ‘абдуху ва Расулюх. Аллахумма-дж‘альни мина-т-таввабина ва-дж‘альни мина-ль-мутатаххирин» (Свидетельствую, что нет божества, кроме одного лишь Аллаха, у Которого нет сотоварища, и свидетельствую, что Мухаммад — Его раб и Посланник. О Аллах, сделай меня из числа кающихся и сделай меня из числа очищающихся).</div></div></div></div></div></body></html>
